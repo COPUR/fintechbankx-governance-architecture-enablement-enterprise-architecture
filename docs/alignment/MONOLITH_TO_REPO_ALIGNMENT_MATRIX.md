@@ -15,6 +15,12 @@ far the move has got. It is the programme's source of truth for "where does this
 - Rules enforced by the script: every target is one of the 26 fintechbankx repos, the monolith itself, a
   `proposed:fintechbankx-<domain>-<capability>` name, or `-`; `in-progress` rows cite a pull request in the target repo;
   proposed repos carry status `proposed-new-repo`.
+- The 26 repositories are the 26 domains of the architecture guardrails
+  ([FINTECHBANKX_SERVICE_GUARDRAILS.md](../architecture/guardrails/FINTECHBANKX_SERVICE_GUARDRAILS.md)); the check fails
+  if any of them has no row.
+- Row ids (`LP-01`, `CR-03`, ...) are stable keys: a row is never renumbered and a retired id is never reused. The
+  regression comparison against the monolith (ADR-029) keys its scenario catalog on these ids, so a capability that
+  moves to another repository keeps its id and only `target_repo` changes.
 - Platform conventions (namespaces per context, Keycloak realm and per-service clients, MSK with IAM auth, mesh
   principals, Terraform module source) come from the platform contract of 2026-10-08, recorded as ADRs in
   `fintechbankx-governance-architecture-enablement-adr-runbooks`.
@@ -180,8 +186,8 @@ Agent sessions cannot create repositories. Each row needs the user (Architecture
 
 | Row | Monolith source | Capability | Target repo | Kind | Status | PR | Notes |
 |---|---|---|---|---|---|---|---|
-| CR-01 | customer-context/*, src/main/java/com/loanmanagement/customer | Customer profile, KYC state, credit limit and reservation | [customer-profile-kyc-core](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core) | code | `in-progress` | [#12](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core/pull/12) | Stacked on PR #11 (standalone build). Saga removed, idempotent credit reserve and release. SERVICE-role read of full customer data is being replaced by a credit-position API (GET /api/v1/customers/{id}/credit, /credit/reservations, /credit/releases). |
-| CR-02 | src/main/resources/db/migration V1 customers, V1 customer_management_schema, V5 sample customers, db/migration/customer/V1 | Customer data split | [customer-profile-kyc-core](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core) | data | `in-progress` | [#12](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core/pull/12) | Schema sc_cus_profile_kyc, customer_id keeps the monolith id as text. V5 sample customers is dev seed data only and is not migrated. |
+| CR-01 | customer-context/*, src/main/java/com/loanmanagement/customer | Customer profile, KYC state, credit limit and reservation | [customer-profile-kyc-core](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core) | code | `in-progress` | [#13](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core/pull/13) | Stacked on PR #11 (standalone build). Saga removed, idempotent credit reserve and release. SERVICE-role read of full customer data is being replaced by a credit-position API (GET /api/v1/customers/{id}/credit, /credit/reservations, /credit/releases). PR #13 supersedes the closed PR #12. |
+| CR-02 | src/main/resources/db/migration V1 customers, V1 customer_management_schema, V5 sample customers, db/migration/customer/V1 | Customer data split | [customer-profile-kyc-core](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core) | data | `in-progress` | [#13](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core/pull/13) | Schema sc_cus_profile_kyc, customer_id keeps the monolith id as text. V5 sample customers is dev seed data only and is not migrated. PR #13 supersedes the closed PR #12. |
 | CR-03 | src/main/java/com/loanmanagement/party (Party, PartyGroup, PartyRole) | Party master data (parties, groups, roles) | [customer-profile-kyc-core](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core) | code | `needs-decision` |  | Proposed owner: customer profile. No migration exists for party tables. |
 | CR-04 | risk-context/* | Risk assessment and decisioning | [riskcompliance-risk-decisioning-core](https://github.com/COPUR/fintechbankx-riskcompliance-risk-decisioning-core) | code | `in-progress` | [#12](https://github.com/COPUR/fintechbankx-riskcompliance-risk-decisioning-core/pull/12) | Stacked on PR #11 (standalone build, before it CI ran 0 tests). Risk AsyncAPI contract (evt.rsk.risk.assessed.v1) in asyncapi-catalog PR #11. |
 | CR-05 | src/main/resources/db/migration V15 risk_assessments | Risk data split | [riskcompliance-risk-decisioning-core](https://github.com/COPUR/fintechbankx-riskcompliance-risk-decisioning-core) | data | `in-progress` | [#12](https://github.com/COPUR/fintechbankx-riskcompliance-risk-decisioning-core/pull/12) | Schema sc_rsk_decisioning with legacy_credit_risk_assessment. |

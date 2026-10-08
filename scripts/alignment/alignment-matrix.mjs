@@ -127,6 +127,12 @@ export function validate(rows) {
     }
     return rec;
   });
+  // The 26 domains of the architecture guardrails (docs/architecture/guardrails/FINTECHBANKX_SERVICE_GUARDRAILS.md):
+  // every one of them must receive at least one row, so a domain cannot silently drop out of the mapping.
+  if (ALL_REPOS.length !== 26) errors.push(`REPOS lists ${ALL_REPOS.length} repositories; the guardrails define 26`);
+  for (const repo of ALL_REPOS) {
+    if (!records.some((r) => r.target_repo === repo)) errors.push(`${repo}: no row maps a monolith source onto this domain`);
+  }
   return { records, errors };
 }
 

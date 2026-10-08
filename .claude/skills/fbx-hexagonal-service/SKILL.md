@@ -5,7 +5,7 @@ description: "How to build, change or review a DDD hexagonal (ports and adapters
 
 # Hexagonal DDD services in FinTechBankX
 
-The normative standard is `docs/HEXAGONAL_ARCHITECTURE_GUARDRAILS.md` and `AGENTS.md` in `enterprise-loan-management-system`, and ADR-001 (DDD) and ADR-002 (hexagonal) under its `docs/architecture/adr/`. The split repos follow the spirit of that standard with two concrete layouts. **Follow the layout the repo already uses**; don't migrate a repo to the other layout as a side effect.
+The normative standard is `docs/HEXAGONAL_ARCHITECTURE_GUARDRAILS.md` and `AGENTS.md` in `enterprise-loan-management-system`, and ADR-001 (DDD) and ADR-002 (hexagonal) under its `docs/architecture/adr/`. For the split repos, `docs/architecture/guardrails/FINTECHBANKX_SERVICE_GUARDRAILS.md` in the enterprise-architecture repo (ADR-028) says how that standard applies: package root free per repo (new repos `com.fintechbankx.<context>.<capability>`), layer layout and four ArchUnit rules mandatory, and a per-repo conformance table. The split repos follow the standard with two concrete layouts. **Follow the layout the repo already uses**; don't migrate a repo to the other layout as a side effect.
 
 ## 1. The two layouts in use
 
@@ -81,7 +81,7 @@ Run `./gradlew test` where a wrapper exists, otherwise `gradle test` (Gradle 9.x
 - `open-finance-domain/.../domain/service/DistributedConsentService.java` in the bulk, recurring-mandates and request-to-pay repos imports Spring (`@CacheEvict`) and Lombok into the domain, and duplicates consent logic that belongs to `openfinance-consent-auth-service`.
 - `loan-lifecycle-core` keeps a `Customer` class in `com.bank.loan.domain`. Customer is owned by the customer context; inside lending it should be a local read model or a `CustomerId` reference.
 - Layout-A loan and customer repos have no `port/in` / `port/out` packages yet; their repositories sit in `infrastructure/repository`. New use cases should introduce ports instead of extending the pattern.
-- The guardrail doc's `com.bank.loanmanagement.<ctx>` root and `adapter/in|out` naming are not used in the split repos.
+- The guardrail doc's `com.bank.loanmanagement.<ctx>` root and `adapter/in|out` naming are not used in the split repos, and are not required (ADR-028): keep the repo's root, keep technology-named adapter packages.
 
 ## Review checklist
 
