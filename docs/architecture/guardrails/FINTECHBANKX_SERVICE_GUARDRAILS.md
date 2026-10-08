@@ -75,9 +75,10 @@ property, and renaming it in a running extraction only adds churn. Rules:
    `application..` implementations.
 4. Implementations of `domain.port.out` interfaces live in `infrastructure..`.
 5. **One root per repository** (section 2): every class under `src/main/java` sits under the repository's one root,
-   and no class lives in another context's aggregate package. Review-only today: the shared gate treats every
-   package prefix with a `.domain` sub-package as a root, so a second root passes rules 1 to 4. The governance
-   pillar has asked Platform to pin the root per repository in the gate.
+   and no class lives in another context's aggregate package. The shared gate enforces it once a repository sets
+   its `package-root` input (cicd-templates PR #11, 03b36e2); without the input the gate treats every package
+   prefix with a `.domain` sub-package as a root, so a second root passes rules 1 to 4. Every service repository
+   sets `package-root` when it adopts the shared workflow.
 
 Rules 1 to 4 run on `./gradlew check` (ADR-027). They are also enforced centrally, once cicd-templates PR #11
 merges: the shared
@@ -140,7 +141,7 @@ use-case interfaces under `domain.port.in`. This is a snapshot; the owning pilla
 | customer-profile-kyc-core | PR #13 (c3596f2) | yes | yes | yes | yes | Flyway | yes | none found at c3596f2; the shared ArchUnit gate passes rules 1 to 4 |
 | risk-decisioning-core | PR #13 (3caaccd) | yes | yes | yes | yes | Flyway | yes | none found at 3caaccd. Before 44043ea `RiskController` used `application.RiskAssessmentService` (rule 3), which the repo's own looser ArchUnit test let through |
 | compliance-evidence-core | PR #13 | yes | yes | yes | yes | Flyway | yes | none found |
-| consent-auth-service | PR #12 | yes | **no** (`AuthorizationCodePkceService` imports `infrastructure.config` and `infrastructure.rest`) | yes | **no** | **none**; consents and authorization codes are held in memory (`InMemoryConsentStore`), JPA only for internal secrets | **no (`test`)** | rule 2; ArchUnit; no system-of-record store; ADR-027 |
+| consent-auth-service | PR #12 | yes | **no** (`AuthorizationCodePkceService` imports `infrastructure.config` and `infrastructure.rest`) | yes | **no** | **none**; consents and authorization codes are held in memory (`InMemoryConsentStore`), JPA only for internal secrets | **no (`test`)** | rule 2; ArchUnit; no system-of-record store; ADR-027. Platform's root scan of main: rule 5 fails (nested root `consentauthorization.jwtlifecycle.domain`) and main does not compile (missing `domain.port.out.ConsentStore`) |
 | retail-data-personal-financial | PR #13 | yes | yes | yes | **no** | read model | **no (`test`)** | ArchUnit; ADR-027 |
 | corporate-data-business-financial | PR #13 | yes | yes | yes | **no** | read model | **no (`test`)** | ArchUnit; ADR-027 |
 | payee-verification | PR #12 | yes | yes | yes | **no** | read model | **no (`test`)** | ArchUnit; ADR-027; 4 test classes |
