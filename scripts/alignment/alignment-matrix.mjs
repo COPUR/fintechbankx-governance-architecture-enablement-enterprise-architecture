@@ -174,7 +174,7 @@ export function render(records) {
   out.push('');
 
   const tested = records.filter((r) => r.parity);
-  out.push('### Regression parity with the monolith', '', 'Latest parity run per row (ADR-029). A row with regressions cannot be cut over. Scenarios are keyed by row id in the regression suite (enterprise-loan-management-system `regression-parity/`).', '');
+  out.push('### Regression parity with the monolith', '', 'Latest parity run per row (ADR-029). A row with regressions cannot be cut over. A row without regressions is not yet cut-over evidence: the suite still counts proposed and pending accepted-difference rules as if approved, and does not compare domain events (ADR-029 decision 2.3). Precondition 9 of the cut-over runbook holds only once the rules a row relies on are approved and its events are compared. Scenarios are keyed by row id in the regression suite (enterprise-loan-management-system `regression-parity/`).', '');
   out.push('| Row | Capability | Target repo | Match | Intentional | Regression | Run |', '|---|---|---|---:|---:|---:|---|');
   for (const r of tested) {
     const [, m, i, g] = r.parity.match(PARITY_RE);
