@@ -105,8 +105,8 @@ use-case interfaces under `domain.port.in`. This is a snapshot; the owning pilla
 | payment bulk-orchestration | main | **no** (same class) | yes | yes | **no** | **none** | yes | rule 1; ArchUnit; no own schema |
 | payment request-to-pay | main | **no** (same class) | yes | yes | **no** | Flyway | yes | rule 1; ArchUnit |
 | customer-profile-kyc-core | PR #13 | yes | yes | **no** | yes | Flyway | yes | ports in |
-| risk-decisioning-core | PR #12 | yes | yes | yes | yes | Flyway | **no (`test`)** | ADR-027 |
-| compliance-evidence-core | PR #12 | yes | yes | yes | yes | Flyway | **no (`test`)** | ADR-027 |
+| risk-decisioning-core | PR #13 | yes | yes | yes | yes | Flyway | yes | none found |
+| compliance-evidence-core | PR #13 | yes | yes | yes | yes | Flyway | yes | none found |
 | consent-auth-service | PR #12 | yes | **no** (`AuthorizationCodePkceService` imports `infrastructure.config` and `infrastructure.rest`) | yes | **no** | **none**; consents and authorization codes are held in memory (`InMemoryConsentStore`), JPA only for internal secrets | **no (`test`)** | rule 2; ArchUnit; no system-of-record store; ADR-027 |
 | retail-data-personal-financial | PR #13 | yes | yes | yes | **no** | read model | **no (`test`)** | ArchUnit; ADR-027 |
 | corporate-data-business-financial | PR #13 | yes | yes | yes | **no** | read model | **no (`test`)** | ArchUnit; ADR-027 |
