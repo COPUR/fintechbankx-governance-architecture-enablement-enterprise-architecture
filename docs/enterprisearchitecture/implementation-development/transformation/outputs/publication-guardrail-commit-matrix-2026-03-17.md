@@ -9,7 +9,7 @@ Guardrails applied:
 - Missing documentation assets added for broken README links (lending/payments)
 
 Validation gates:
-- Local path scan (`/Users/`, `alicopur`, `/home/`) => clean in all 13 repos
+- Local path scan (home-directory paths and the owner username) => clean in all 13 repos
 - README local-link resolution => clean in all 13 repos
 
 | Repository | Branch | Commit | Push |
