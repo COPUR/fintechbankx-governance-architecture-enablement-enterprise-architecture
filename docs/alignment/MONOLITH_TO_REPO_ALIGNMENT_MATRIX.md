@@ -22,10 +22,11 @@ far the move has got. It is the programme's source of truth for "where does this
   regression comparison against the monolith (ADR-029) keys its scenario catalog on these ids, so a capability that
   moves to another repository keeps its id and only `target_repo` changes.
 - The `parity` column holds the latest regression-parity result for a row: matching, intentional (accepted)
-  and regression scenario counts. A row with regressions cannot be cut over (ADR-029). The first run (2026-10-08,
+  and regression scenario counts, then the scope: `response-only` while domain events are not compared, `full`
+  once they are. A row with regressions cannot be cut over (ADR-029). The first run (2026-10-08,
   core services, local) covered the loan, payment, customer, risk and compliance services. Open finance needs its
-  own oracle because the monolith's open-finance code runs on Spring Boot 4; recurring mandates, bulk and request
-  to pay are not covered yet.
+  own oracle because the monolith's open-finance code runs on Spring Boot 4; it has its own run (2026-10-08).
+  Recurring mandates, bulk and request to pay are not covered yet.
 - Platform conventions (namespaces per context, Keycloak realm and per-service clients, MSK with IAM auth, mesh
   principals, Terraform module source) come from the platform contract of 2026-10-08, recorded as ADRs in
   `fintechbankx-governance-architecture-enablement-adr-runbooks`.
@@ -135,22 +136,22 @@ Agent sessions cannot create repositories. Each row needs the user (Architecture
 
 ### Regression parity with the monolith
 
-Latest parity run per row (ADR-029). A row with regressions cannot be cut over. A row without regressions is not yet cut-over evidence: the suite still counts proposed and pending accepted-difference rules as if approved, and does not compare domain events (ADR-029 decision 2.3). Precondition 9 of the cut-over runbook holds only once the rules a row relies on are approved and its events are compared. Scenarios are keyed by row id in the regression suite (enterprise-loan-management-system `regression-parity/`).
+Latest parity run per row (ADR-029). A row with regressions cannot be cut over. A row without regressions is not yet cut-over evidence: every run so far is response-only (domain events are not compared, ADR-029 decision 2.3), and only a run with `PARITY_CUTOVER=true` rejects accepted differences whose rule is not approved. Precondition 9 of the cut-over runbook holds only for a `full` run made with `PARITY_CUTOVER=true`. Scenarios are keyed by row id in the regression suite (enterprise-loan-management-system `regression-parity/`).
 
-| Row | Capability | Target repo | Match | Intentional | Regression | Run |
-|---|---|---|---:|---:|---:|---|
-| LP-01 | Loan lifecycle: origination, approval, disbursement, schedule, repayment allocation | [lendingpayments-loan-lifecycle-core](https://github.com/COPUR/fintechbankx-lendingpayments-loan-lifecycle-core) | 1 | 19 | 0 | 2026-10-08 loan-c9de96c |
-| LP-05 | Payment initiation and settlement (incl. loan repayments) | [lendingpayments-payment-orchestration-initiation-settlement](https://github.com/COPUR/fintechbankx-lendingpayments-payment-orchestration-initiation-settlement) | 0 | 6 | **9** | 2026-10-08 payment-3eb1f4a |
-| CR-01 | Customer profile, KYC state, credit limit and reservation | [customer-profile-kyc-core](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core) | 4 | 9 | 0 | 2026-10-08 customer-c66689a |
-| CR-04 | Risk assessment and decisioning | [riskcompliance-risk-decisioning-core](https://github.com/COPUR/fintechbankx-riskcompliance-risk-decisioning-core) | 1 | 11 | 0 | 2026-10-08 risk-2f94027 |
-| CR-08 | Compliance screening and evidence | [riskcompliance-compliance-evidence-core](https://github.com/COPUR/fintechbankx-riskcompliance-compliance-evidence-core) | 1 | 9 | 0 | 2026-10-08 compliance-8a54812 |
-| OF-01 | Consent and authorization | [openfinance-consent-auth-service](https://github.com/COPUR/fintechbankx-openfinance-consent-auth-service) | 3 | 1 | **5** | 2026-10-08 consent-c20d4d9 |
-| OF-02 | Personal (retail) account and transaction data | [openfinance-retail-data-personal-financial](https://github.com/COPUR/fintechbankx-openfinance-retail-data-personal-financial) | 5 | 4 | 0 | 2026-10-08 retail-3620d56 |
-| OF-03 | Business (corporate) financial data | [openfinance-corporate-data-business-financial](https://github.com/COPUR/fintechbankx-openfinance-corporate-data-business-financial) | 7 | 2 | 0 | 2026-10-08 corporate-4a32a75 |
-| OF-04 | Confirmation of payee | [openfinance-payee-metadata-payee-verification](https://github.com/COPUR/fintechbankx-openfinance-payee-metadata-payee-verification) | 1 | 2 | **2** | 2026-10-08 payee-6527338 |
-| OF-05 | Banking metadata enrichment | [openfinance-payee-metadata-banking-metadata](https://github.com/COPUR/fintechbankx-openfinance-payee-metadata-banking-metadata) | 6 | 2 | 0 | 2026-10-08 metadata-09cd896 |
-| OF-06 | Open products catalog | [openfinance-open-data-products-catalog](https://github.com/COPUR/fintechbankx-openfinance-open-data-products-catalog) | 3 | 2 | **1** | 2026-10-08 products-a148073 |
-| OF-07 | ATM directory | [openfinance-open-data-atm-directory](https://github.com/COPUR/fintechbankx-openfinance-open-data-atm-directory) | 1 | 2 | **2** | 2026-10-08 atm-a7849b6 |
+| Row | Capability | Target repo | Match | Intentional | Regression | Scope | Run |
+|---|---|---|---:|---:|---:|---|---|
+| LP-01 | Loan lifecycle: origination, approval, disbursement, schedule, repayment allocation | [lendingpayments-loan-lifecycle-core](https://github.com/COPUR/fintechbankx-lendingpayments-loan-lifecycle-core) | 1 | 19 | 0 | response-only | 2026-10-08 loan-c9de96c |
+| LP-05 | Payment initiation and settlement (incl. loan repayments) | [lendingpayments-payment-orchestration-initiation-settlement](https://github.com/COPUR/fintechbankx-lendingpayments-payment-orchestration-initiation-settlement) | 0 | 6 | **9** | response-only | 2026-10-08 payment-3eb1f4a |
+| CR-01 | Customer profile, KYC state, credit limit and reservation | [customer-profile-kyc-core](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core) | 4 | 9 | 0 | response-only | 2026-10-08 customer-c66689a |
+| CR-04 | Risk assessment and decisioning | [riskcompliance-risk-decisioning-core](https://github.com/COPUR/fintechbankx-riskcompliance-risk-decisioning-core) | 1 | 11 | 0 | response-only | 2026-10-08 risk-2f94027 |
+| CR-08 | Compliance screening and evidence | [riskcompliance-compliance-evidence-core](https://github.com/COPUR/fintechbankx-riskcompliance-compliance-evidence-core) | 1 | 9 | 0 | response-only | 2026-10-08 compliance-8a54812 |
+| OF-01 | Consent and authorization | [openfinance-consent-auth-service](https://github.com/COPUR/fintechbankx-openfinance-consent-auth-service) | 3 | 1 | **5** | response-only | 2026-10-08 consent-c20d4d9 |
+| OF-02 | Personal (retail) account and transaction data | [openfinance-retail-data-personal-financial](https://github.com/COPUR/fintechbankx-openfinance-retail-data-personal-financial) | 5 | 4 | 0 | response-only | 2026-10-08 retail-3620d56 |
+| OF-03 | Business (corporate) financial data | [openfinance-corporate-data-business-financial](https://github.com/COPUR/fintechbankx-openfinance-corporate-data-business-financial) | 7 | 2 | 0 | response-only | 2026-10-08 corporate-4a32a75 |
+| OF-04 | Confirmation of payee | [openfinance-payee-metadata-payee-verification](https://github.com/COPUR/fintechbankx-openfinance-payee-metadata-payee-verification) | 1 | 2 | **2** | response-only | 2026-10-08 payee-6527338 |
+| OF-05 | Banking metadata enrichment | [openfinance-payee-metadata-banking-metadata](https://github.com/COPUR/fintechbankx-openfinance-payee-metadata-banking-metadata) | 6 | 2 | 0 | response-only | 2026-10-08 metadata-09cd896 |
+| OF-06 | Open products catalog | [openfinance-open-data-products-catalog](https://github.com/COPUR/fintechbankx-openfinance-open-data-products-catalog) | 3 | 2 | **1** | response-only | 2026-10-08 products-a148073 |
+| OF-07 | ATM directory | [openfinance-open-data-atm-directory](https://github.com/COPUR/fintechbankx-openfinance-open-data-atm-directory) | 1 | 2 | **2** | response-only | 2026-10-08 atm-a7849b6 |
 
 ### Full matrix
 

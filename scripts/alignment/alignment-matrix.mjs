@@ -72,7 +72,8 @@ const STATUSES = {
 const COLUMNS = ['id', 'pillar', 'monolith_source', 'capability', 'target_repo', 'kind', 'status', 'evidence', 'parity', 'notes'];
 // Latest regression-parity result for the row (ADR-029): '<date> <run>: <n> match, <n> intentional, <n> regression'.
 // '<date> <run>-<sha7>: ...' -- the label ends in the short sha of the service revision that was tested.
-export const PARITY_RE = /^\d{4}-\d{2}-\d{2} [a-z0-9-]+-[0-9a-f]{7,40}: (\d+) match, (\d+) intentional, (\d+) regression$/;
+// The scope ends the label: 'response-only' while domain events are not compared (ADR-029 2.3), 'full' once they are.
+export const PARITY_RE = /^\d{4}-\d{2}-\d{2} [a-z0-9-]+-[0-9a-f]{7,40}: (\d+) match, (\d+) intentional, (\d+) regression; (response-only|full)$/;
 
 export function parseCsv(text) {
   const rows = [];
@@ -124,7 +125,7 @@ export function validate(rows) {
     if (rec.evidence && !/^https:\/\/github\.com\/COPUR\/[A-Za-z0-9._-]+\/pull\/\d+$/.test(rec.evidence)) {
       errors.push(`${at}: evidence must be a COPUR pull request URL`);
     }
-    if (rec.parity && !PARITY_RE.test(rec.parity)) errors.push(`${at}: parity must look like '2026-10-08 loan-c9de96c: 5 match, 8 intentional, 0 regression' (run label ending in the tested short sha)`);
+    if (rec.parity && !PARITY_RE.test(rec.parity)) errors.push(`${at}: parity must look like '2026-10-08 loan-c9de96c: 5 match, 8 intentional, 0 regression; response-only' (run label ending in the tested short sha; scope response-only or full)`);
     if (rec.status === 'in-progress' && !rec.evidence) errors.push(`${at}: in-progress needs a pull request in evidence`);
     if (rec.evidence && t !== '-' && !t.startsWith('proposed:') && !rec.evidence.includes(`/COPUR/${t}/pull/`)) {
       errors.push(`${at}: evidence PR is not in the target repo ${t}`);
@@ -174,13 +175,13 @@ export function render(records) {
   out.push('');
 
   const tested = records.filter((r) => r.parity);
-  out.push('### Regression parity with the monolith', '', 'Latest parity run per row (ADR-029). A row with regressions cannot be cut over. A row without regressions is not yet cut-over evidence: the suite still counts proposed and pending accepted-difference rules as if approved, and does not compare domain events (ADR-029 decision 2.3). Precondition 9 of the cut-over runbook holds only once the rules a row relies on are approved and its events are compared. Scenarios are keyed by row id in the regression suite (enterprise-loan-management-system `regression-parity/`).', '');
-  out.push('| Row | Capability | Target repo | Match | Intentional | Regression | Run |', '|---|---|---|---:|---:|---:|---|');
+  out.push('### Regression parity with the monolith', '', 'Latest parity run per row (ADR-029). A row with regressions cannot be cut over. A row without regressions is not yet cut-over evidence: every run so far is response-only (domain events are not compared, ADR-029 decision 2.3), and only a run with `PARITY_CUTOVER=true` rejects accepted differences whose rule is not approved. Precondition 9 of the cut-over runbook holds only for a `full` run made with `PARITY_CUTOVER=true`. Scenarios are keyed by row id in the regression suite (enterprise-loan-management-system `regression-parity/`).', '');
+  out.push('| Row | Capability | Target repo | Match | Intentional | Regression | Scope | Run |', '|---|---|---|---:|---:|---:|---|---|');
   for (const r of tested) {
-    const [, m, i, g] = r.parity.match(PARITY_RE);
-    out.push(`| ${r.id} | ${esc(r.capability)} | ${repoLink(r.target_repo)} | ${m} | ${i} | ${g === '0' ? '0' : `**${g}**`} | ${r.parity.split(':')[0]} |`);
+    const [, m, i, g, scope] = r.parity.match(PARITY_RE);
+    out.push(`| ${r.id} | ${esc(r.capability)} | ${repoLink(r.target_repo)} | ${m} | ${i} | ${g === '0' ? '0' : `**${g}**`} | ${scope} | ${r.parity.split(':')[0]} |`);
   }
-  if (!tested.length) out.push('| - | no parity run recorded yet | | | | | |');
+  if (!tested.length) out.push('| - | no parity run recorded yet | | | | | | |');
   out.push('');
 
   out.push('### Full matrix', '');
