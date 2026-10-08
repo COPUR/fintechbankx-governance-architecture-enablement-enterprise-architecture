@@ -2,7 +2,7 @@
 name: data-contracts-architect
 description: "Data and integration-contract architect for FinTechBankX. Use for data ownership and schema design (db_/sc_ naming, Flyway migrations, data splitting from the monolith), OpenAPI and AsyncAPI contracts, Kafka topic and event design, versioning and breaking-change review, outbox and idempotency, and keeping the openapi, asyncapi and schema-registry catalog repos in step with providers."
 tools: Read, Grep, Glob, Bash, Write, Edit
-model: inherit
+model: opus
 skills:
   - fbx-contracts-and-events
   - fbx-domain-map

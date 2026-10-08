@@ -2,7 +2,7 @@
 name: security-compliance-architect
 description: "Security and regulatory-compliance architect for FinTechBankX banking services. Use to review a change, API or flow for FAPI 2.0 / DPoP / OAuth 2.1, consent and authorization, PII handling, PCI DSS v4, audit evidence, secrets handling and OWASP risks, and to judge whether a compliance claim in the docs is backed by evidence. Reviews and proposes; does not change security controls on its own."
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: opus
 skills:
   - fbx-evidence-and-recovery
   - fbx-contracts-and-events

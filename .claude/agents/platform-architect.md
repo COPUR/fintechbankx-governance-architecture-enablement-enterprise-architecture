@@ -2,7 +2,7 @@
 name: platform-architect
 description: "Technology and platform architect for FinTechBankX shared runtime: Kafka event streaming, Keycloak/LDAP identity, Istio strict mTLS service mesh, observability and SLOs, Terraform modules, CI/CD templates and the cell-based resilience program. Use for platform repo changes, wiring a service to the platform, CI gate design, Terraform module usage, and runtime or resilience reviews."
 tools: Read, Grep, Glob, Bash, Write, Edit
-model: inherit
+model: opus
 skills:
   - fbx-change-governance
   - fbx-evidence-and-recovery

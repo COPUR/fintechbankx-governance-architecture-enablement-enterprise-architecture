@@ -17,15 +17,17 @@ Claude Code loads them automatically in sessions opened in this repository. To u
 
 ## Role agents
 
-| Agent | Role | Preloads |
-|---|---|---|
-| [`domain-architect`](agents/domain-architect.md) | Business and domain architecture: contexts, aggregates, context maps, new-repo proposals | `fbx-domain-map`, `fbx-monolith-extraction` |
-| [`application-architect`](agents/application-architect.md) | Implements and reviews hexagonal services | `fbx-hexagonal-service`, `fbx-evidence-and-recovery` |
-| [`data-contracts-architect`](agents/data-contracts-architect.md) | Data ownership, schemas, OpenAPI/AsyncAPI, events, catalogs | `fbx-contracts-and-events`, `fbx-domain-map` |
-| [`platform-architect`](agents/platform-architect.md) | Kafka, identity, mesh, observability, Terraform, CI templates, cell-based resilience | `fbx-change-governance`, `fbx-evidence-and-recovery` |
-| [`security-compliance-architect`](agents/security-compliance-architect.md) | FAPI 2.0 / DPoP, consent, PII, PCI DSS, audit evidence (review only, no edit tools) | `fbx-evidence-and-recovery`, `fbx-contracts-and-events` |
-| [`migration-lead`](agents/migration-lead.md) | Wave and slice planning, runbooks, cross-repo sequencing, honest status | `fbx-monolith-extraction`, `fbx-change-governance` |
-| [`quality-engineer`](agents/quality-engineer.md) | Test strategy, red-then-green proof, ArchUnit, contract and money tests | `fbx-evidence-and-recovery`, `fbx-hexagonal-service` |
+| Agent | Role | Model | Preloads |
+|---|---|---|---|
+| [`domain-architect`](agents/domain-architect.md) | Business and domain architecture: contexts, aggregates, context maps, new-repo proposals | `opus` | `fbx-domain-map`, `fbx-monolith-extraction` |
+| [`application-architect`](agents/application-architect.md) | Implements and reviews hexagonal services | `claude-fable-5-1` | `fbx-hexagonal-service`, `fbx-evidence-and-recovery` |
+| [`data-contracts-architect`](agents/data-contracts-architect.md) | Data ownership, schemas, OpenAPI/AsyncAPI, events, catalogs | `opus` | `fbx-contracts-and-events`, `fbx-domain-map` |
+| [`platform-architect`](agents/platform-architect.md) | Kafka, identity, mesh, observability, Terraform, CI templates, cell-based resilience | `opus` | `fbx-change-governance`, `fbx-evidence-and-recovery` |
+| [`security-compliance-architect`](agents/security-compliance-architect.md) | FAPI 2.0 / DPoP, consent, PII, PCI DSS, audit evidence (review only, no edit tools) | `opus` | `fbx-evidence-and-recovery`, `fbx-contracts-and-events` |
+| [`migration-lead`](agents/migration-lead.md) | Wave and slice planning, runbooks, cross-repo sequencing, honest status | `opus` | `fbx-monolith-extraction`, `fbx-change-governance` |
+| [`quality-engineer`](agents/quality-engineer.md) | Test strategy, red-then-green proof, ArchUnit, contract and money tests | `opus` | `fbx-evidence-and-recovery`, `fbx-hexagonal-service` |
+
+Models are pinned so a review never silently runs on a smaller model than the session that started it. `application-architect` runs on Fable (`claude-fable-5-1`); where Fable is not available to the account, set it to `opus` (Opus 5.5, `claude-opus-5-5`). The other role agents run on the `opus` alias. Change a pin only on purpose and record why here.
 
 Every agent keeps to the same boundaries: repository rules first, everything it produces is Proposed, and no external actions (push, PR, deploy, apply, repo or topic creation) without the user. Agents cannot start other agents, so each one ends its report with hand-offs to the role that should pick up the next piece. Delegate from the main session, for example "use the data-contracts-architect agent to design the loan-disbursed event".
 
