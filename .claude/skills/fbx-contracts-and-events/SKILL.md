@@ -45,7 +45,7 @@ The FAPI/DPoP guard exempts only `open-products-service.yaml` and `atm-directory
 | Topic | `evt.<ctx>.<aggregate>.<event>.v<major>` | `evt.ln.loan.disbursed.v1` |
 | Event type (header and payload) | `<Context>.<Aggregate>.<PastTenseEvent>.v<major>` | `Lending.Loan.Disbursed.v1` |
 | Consumer group | `cg.<service-id>.<purpose>.v<major>` | `cg.svc-cmp-evidence.payment-compliance-check.v1` |
-| Dead-letter topic | `evt.<ctx>.<aggregate>.dlq.v<major>` | `evt.pay.payment.dlq.v1` |
+| Dead-letter topic (consumer-owned: the consumer's own namespace, ADR-019) | `evt.<ctx>.<aggregate>.dlq.v<major>` | `evt.ln.loan.dlq.v1` for a loan consumer failing on a payment event |
 
 Context codes: `of`, `ln`, `pay`, `cus`, `rsk`, `cmp`, `idn`, `msh`, `evt`, `obs`, `dly`, `iac`, `ctr`, `gov`. Each service's namespace is fixed in `repository-bootstrap-manifest.csv` (for example `evt.ln.loan`, `evt.pay.mandate`, `evt.cus.customer`); a service publishes only under its own namespace.
 
@@ -55,7 +55,7 @@ Compatibility: adding an optional field is a minor change. Removing or renaming 
 
 Reliability:
 - Publish through a **transactional outbox** written in the same transaction as the aggregate; a relay publishes to Kafka. Never publish to Kafka inside the DB transaction and never "save then publish" without an outbox. The monorepo's consent service has a reference (`services/openfinance-consent-authorization-service/.../infrastructure/persistence/ConsentOutboxJpaEntity.java`); the split consent repo does not carry it yet.
-- Consumers are idempotent (store processed `eventId`s) and send poison messages to the DLQ after bounded retries.
+- Consumers are idempotent (store processed `eventId`s) and send poison messages to the DLQ in their **own** namespace after bounded retries, with the `dlq-*` headers naming the source topic and group.
 - Cross-context workflows (loan origination, disbursement, repayment) are sagas with compensating events, per ADR-003 (saga pattern) in the monorepo.
 
 ## 4. Gaps in the catalogs today (treat as work, not as the standard)
