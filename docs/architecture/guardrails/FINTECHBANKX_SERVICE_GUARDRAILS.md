@@ -111,7 +111,7 @@ use-case interfaces under `domain.port.in`. This is a snapshot; the owning pilla
 | payment recurring-mandates | main | **no** (`DistributedConsentService` imports Spring) | yes | yes | **no** | **none** | yes | rule 1; ArchUnit; no own schema |
 | payment bulk-orchestration | main | **no** (same class) | yes | yes | **no** | **none** | yes | rule 1; ArchUnit; no own schema |
 | payment request-to-pay | main | **no** (same class) | yes | yes | **no** | Flyway | yes | rule 1; ArchUnit |
-| customer-profile-kyc-core | PR #13 | yes | yes | **no** | yes | Flyway | yes | ports in |
+| customer-profile-kyc-core | PR #13 (c3596f2) | yes | yes | yes | yes | Flyway | yes | none found at c3596f2; the shared ArchUnit gate passes rules 1 to 4 |
 | risk-decisioning-core | PR #13 (3caaccd) | yes | yes | yes | yes | Flyway | yes | none found at 3caaccd. Before 44043ea `RiskController` used `application.RiskAssessmentService` (rule 3), which the repo's own looser ArchUnit test let through |
 | compliance-evidence-core | PR #13 | yes | yes | yes | yes | Flyway | yes | none found |
 | consent-auth-service | PR #12 | yes | **no** (`AuthorizationCodePkceService` imports `infrastructure.config` and `infrastructure.rest`) | yes | **no** | **none**; consents and authorization codes are held in memory (`InMemoryConsentStore`), JPA only for internal secrets | **no (`test`)** | rule 2; ArchUnit; no system-of-record store; ADR-027 |
