@@ -45,7 +45,7 @@ property, and renaming it in a running extraction only adds churn. Rules:
 - Existing roots stay: `com.bank.<context>` (loan, payment, customer, risk, compliance cores) and
   `com.enterprise.openfinance.<capability>` (open-finance services and the bulk, recurring-mandates and
   request-to-pay repos).
-- New repositories use `com.fintechbankx.<context>.<capability>`, for example `com.fintechbankx.ledger.accounts`.
+- New repositories use `com.fintechbankx.<context>.<capability>`, for example `com.fintechbankx.cbk.accounts` (context code from ADR-018 section 6).
 - `shared-kernel` code is copied per repository under `<root>.shared` or kept as `com.bank.shared.kernel` where it
   already is; it carries value objects and base types only (ADR-021).
 
