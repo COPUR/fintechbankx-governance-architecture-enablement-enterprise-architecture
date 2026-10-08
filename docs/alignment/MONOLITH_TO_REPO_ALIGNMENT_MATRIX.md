@@ -141,7 +141,7 @@ Latest parity run per row (ADR-029). A row with regressions cannot be cut over. 
 | LP-01 | Loan lifecycle: origination, approval, disbursement, schedule, repayment allocation | [lendingpayments-loan-lifecycle-core](https://github.com/COPUR/fintechbankx-lendingpayments-loan-lifecycle-core) | 1 | 1 | **16** | 2026-10-08 core-local |
 | LP-05 | Payment initiation and settlement (incl. loan repayments) | [lendingpayments-payment-orchestration-initiation-settlement](https://github.com/COPUR/fintechbankx-lendingpayments-payment-orchestration-initiation-settlement) | 4 | 9 | **1** | 2026-10-08 core-local |
 | CR-01 | Customer profile, KYC state, credit limit and reservation | [customer-profile-kyc-core](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core) | 4 | 9 | 0 | 2026-10-08 customer-c3596f2 |
-| CR-04 | Risk assessment and decisioning | [riskcompliance-risk-decisioning-core](https://github.com/COPUR/fintechbankx-riskcompliance-risk-decisioning-core) | 7 | 4 | 0 | 2026-10-08 core-local |
+| CR-04 | Risk assessment and decisioning | [riskcompliance-risk-decisioning-core](https://github.com/COPUR/fintechbankx-riskcompliance-risk-decisioning-core) | 1 | 11 | 0 | 2026-10-08 risk-d51d33e |
 | CR-08 | Compliance screening and evidence | [riskcompliance-compliance-evidence-core](https://github.com/COPUR/fintechbankx-riskcompliance-compliance-evidence-core) | 1 | 9 | 0 | 2026-10-08 core-local |
 
 ### Full matrix
