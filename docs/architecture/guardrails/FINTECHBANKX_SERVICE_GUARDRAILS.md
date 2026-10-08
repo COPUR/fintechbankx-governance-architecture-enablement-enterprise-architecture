@@ -59,7 +59,12 @@ property, and renaming it in a running extraction only adds churn. Rules:
    `application..` implementations.
 4. Implementations of `domain.port.out` interfaces live in `infrastructure..`.
 
-The rules run on `./gradlew check` (ADR-027). `allowEmptyShould(true)` only for a package that is empty on purpose.
+The rules run on `./gradlew check` (ADR-027). They are also enforced centrally: the shared
+`java-service-ci.yml` workflow in `fintechbankx-platform-delivery-iac-cicd-templates` runs its ArchUnit gate with the
+four rules against the compiled classes, whatever the repository's own tests check. A repository's own ArchUnit test
+does not prove conformance if its rules are looser than the shared gate's. Every repository with "Ports in: no"
+below fails rule 3 when it adopts the shared workflow; `archunit-report-only` is a temporary escape hatch, removed
+in the same layout pass. `allowEmptyShould(true)` only for a package that is empty on purpose.
 
 ## 4. Data rules
 
@@ -73,7 +78,9 @@ The rules run on `./gradlew check` (ADR-027). `allowEmptyShould(true)` only for 
 
 ## 5. Tests and fitness functions
 
-- Test first: a behaviour change starts with a failing domain or application test (ADR-029).
+- Test first: a behaviour change starts with a failing domain or application test (ADR-029). The shared
+  `tdd-gate.yml` workflow in cicd-templates fails a PR that changes `src/main/` without `src/test/` (label
+  `no-behaviour-change` opts out).
 - Coverage: `./gradlew check` enforces at least 85 percent line coverage (ADR-027). The monolith guardrails'
   95 percent target for domain logic is reported per repository and becomes that repository's gate once met;
   a gate is never lowered.
@@ -105,7 +112,7 @@ use-case interfaces under `domain.port.in`. This is a snapshot; the owning pilla
 | payment bulk-orchestration | main | **no** (same class) | yes | yes | **no** | **none** | yes | rule 1; ArchUnit; no own schema |
 | payment request-to-pay | main | **no** (same class) | yes | yes | **no** | Flyway | yes | rule 1; ArchUnit |
 | customer-profile-kyc-core | PR #13 | yes | yes | **no** | yes | Flyway | yes | ports in |
-| risk-decisioning-core | PR #13 | yes | yes | yes | yes | Flyway | yes | none found |
+| risk-decisioning-core | PR #13 (3caaccd) | yes | yes | yes | yes | Flyway | yes | none found at 3caaccd. Before 44043ea `RiskController` used `application.RiskAssessmentService` (rule 3), which the repo's own looser ArchUnit test let through |
 | compliance-evidence-core | PR #13 | yes | yes | yes | yes | Flyway | yes | none found |
 | consent-auth-service | PR #12 | yes | **no** (`AuthorizationCodePkceService` imports `infrastructure.config` and `infrastructure.rest`) | yes | **no** | **none**; consents and authorization codes are held in memory (`InMemoryConsentStore`), JPA only for internal secrets | **no (`test`)** | rule 2; ArchUnit; no system-of-record store; ADR-027 |
 | retail-data-personal-financial | PR #13 | yes | yes | yes | **no** | read model | **no (`test`)** | ArchUnit; ADR-027 |
