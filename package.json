@@ -1,0 +1,10 @@
+{
+  "name": "fintechbankx-enterprise-architecture",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Architecture source of truth; ci/test validates the monolith-to-repo alignment matrix",
+  "scripts": {
+    "test": "node scripts/alignment/alignment-matrix.mjs --check",
+    "alignment:render": "node scripts/alignment/alignment-matrix.mjs"
+  }
+}

@@ -30,6 +30,7 @@ This repository contains:
 - [Secure Microservices Architecture](docs/architecture/overview/SECURE_MICROSERVICES_ARCHITECTURE.md)
 - [Execution Status and Next Steps](docs/enterprisearchitecture/project-management/EXECUTION_STATUS_AND_NEXT_STEPS.md)
 - [Service Data Ownership Matrix](docs/enterprisearchitecture/implementation-development/SERVICE_DATA_OWNERSHIP_MATRIX.md)
+- [Monolith to Repository Alignment Matrix](docs/alignment/MONOLITH_TO_REPO_ALIGNMENT_MATRIX.md): every monolith module, data set and contract against its target fintechbankx repo, with status (validated in `ci/test`)
 - [Service API Contracts Index](docs/enterprisearchitecture/implementation-development/SERVICE_API_CONTRACTS_INDEX.md)
 
 ## Structure
