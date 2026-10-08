@@ -21,6 +21,11 @@ far the move has got. It is the programme's source of truth for "where does this
 - Row ids (`LP-01`, `CR-03`, ...) are stable keys: a row is never renumbered and a retired id is never reused. The
   regression comparison against the monolith (ADR-029) keys its scenario catalog on these ids, so a capability that
   moves to another repository keeps its id and only `target_repo` changes.
+- The `parity` column holds the latest regression-parity result for a row: matching, intentional (accepted)
+  and regression scenario counts. A row with regressions cannot be cut over (ADR-029). The first run (2026-10-08,
+  core services, local) covered the loan, payment, customer, risk and compliance services. Open finance needs its
+  own oracle because the monolith's open-finance code runs on Spring Boot 4; recurring mandates, bulk and request
+  to pay are not covered yet.
 - Platform conventions (namespaces per context, Keycloak realm and per-service clients, MSK with IAM auth, mesh
   principals, Terraform module source) come from the platform contract of 2026-10-08, recorded as ADRs in
   `fintechbankx-governance-architecture-enablement-adr-runbooks`.
@@ -126,6 +131,18 @@ Agent sessions cannot create repositories. Each row needs the user (Architecture
 | PL-05 | DPoP and FAPI resource-server library | [platform-identity-iam-keycloak-ldap](https://github.com/COPUR/fintechbankx-platform-identity-iam-keycloak-ldap) | Library code used by every service. Proposed: publish as a versioned library from the identity repo instead of copying into each service. |
 | PL-11 | Health indicators, metrics federation, incident prediction | [platform-observability-sre-operations](https://github.com/COPUR/fintechbankx-platform-observability-sre-operations) | Health indicators belong in each service (Actuator). Federation and incident prediction proposed for observability. |
 | UN-01 | Shared kernel (AggregateRoot, DomainEvent, Money) | - | Copied per service today. Option: publish a versioned fintechbankx shared-kernel library. Never shared persistence or business rules. |
+
+### Regression parity with the monolith
+
+Latest parity run per row (ADR-029). A row with regressions cannot be cut over. Scenarios are keyed by row id in the regression suite (enterprise-loan-management-system `regression-parity/`).
+
+| Row | Capability | Target repo | Match | Intentional | Regression | Run |
+|---|---|---|---:|---:|---:|---|
+| LP-01 | Loan lifecycle: origination, approval, disbursement, schedule, repayment allocation | [lendingpayments-loan-lifecycle-core](https://github.com/COPUR/fintechbankx-lendingpayments-loan-lifecycle-core) | 1 | 1 | **16** | 2026-10-08 core-local |
+| LP-05 | Payment initiation and settlement (incl. loan repayments) | [lendingpayments-payment-orchestration-initiation-settlement](https://github.com/COPUR/fintechbankx-lendingpayments-payment-orchestration-initiation-settlement) | 4 | 9 | **1** | 2026-10-08 core-local |
+| CR-01 | Customer profile, KYC state, credit limit and reservation | [customer-profile-kyc-core](https://github.com/COPUR/fintechbankx-customer-profile-kyc-core) | 5 | 8 | 0 | 2026-10-08 core-local |
+| CR-04 | Risk assessment and decisioning | [riskcompliance-risk-decisioning-core](https://github.com/COPUR/fintechbankx-riskcompliance-risk-decisioning-core) | 7 | 4 | 0 | 2026-10-08 core-local |
+| CR-08 | Compliance screening and evidence | [riskcompliance-compliance-evidence-core](https://github.com/COPUR/fintechbankx-riskcompliance-compliance-evidence-core) | 1 | 9 | 0 | 2026-10-08 core-local |
 
 ### Full matrix
 

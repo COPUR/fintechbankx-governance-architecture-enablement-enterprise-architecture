@@ -69,7 +69,9 @@ const STATUSES = {
   'proposed-new-repo': 'Needs a repository that does not exist yet',
   retire: 'Not migrated on purpose',
 };
-const COLUMNS = ['id', 'pillar', 'monolith_source', 'capability', 'target_repo', 'kind', 'status', 'evidence', 'notes'];
+const COLUMNS = ['id', 'pillar', 'monolith_source', 'capability', 'target_repo', 'kind', 'status', 'evidence', 'parity', 'notes'];
+// Latest regression-parity result for the row (ADR-029): '<date> <run>: <n> match, <n> intentional, <n> regression'.
+export const PARITY_RE = /^\d{4}-\d{2}-\d{2} [a-z0-9-]+: (\d+) match, (\d+) intentional, (\d+) regression$/;
 
 export function parseCsv(text) {
   const rows = [];
@@ -121,6 +123,7 @@ export function validate(rows) {
     if (rec.evidence && !/^https:\/\/github\.com\/COPUR\/[A-Za-z0-9._-]+\/pull\/\d+$/.test(rec.evidence)) {
       errors.push(`${at}: evidence must be a COPUR pull request URL`);
     }
+    if (rec.parity && !PARITY_RE.test(rec.parity)) errors.push(`${at}: parity must look like '2026-10-08 core-local: 5 match, 8 intentional, 0 regression'`);
     if (rec.status === 'in-progress' && !rec.evidence) errors.push(`${at}: in-progress needs a pull request in evidence`);
     if (rec.evidence && t !== '-' && !t.startsWith('proposed:') && !rec.evidence.includes(`/COPUR/${t}/pull/`)) {
       errors.push(`${at}: evidence PR is not in the target repo ${t}`);
@@ -167,6 +170,16 @@ export function render(records) {
   const decisions = records.filter((r) => ['needs-decision', 'no-owner'].includes(r.status));
   out.push('### Waiting on a decision', '', '| Row | Capability | Proposed owner | Notes |', '|---|---|---|---|');
   for (const r of decisions) out.push(`| ${r.id} | ${esc(r.capability)} | ${repoLink(r.target_repo)} | ${esc(r.notes)} |`);
+  out.push('');
+
+  const tested = records.filter((r) => r.parity);
+  out.push('### Regression parity with the monolith', '', 'Latest parity run per row (ADR-029). A row with regressions cannot be cut over. Scenarios are keyed by row id in the regression suite (enterprise-loan-management-system `regression-parity/`).', '');
+  out.push('| Row | Capability | Target repo | Match | Intentional | Regression | Run |', '|---|---|---|---:|---:|---:|---|');
+  for (const r of tested) {
+    const [, m, i, g] = r.parity.match(PARITY_RE);
+    out.push(`| ${r.id} | ${esc(r.capability)} | ${repoLink(r.target_repo)} | ${m} | ${i} | ${g === '0' ? '0' : `**${g}**`} | ${r.parity.split(':')[0]} |`);
+  }
+  if (!tested.length) out.push('| - | no parity run recorded yet | | | | | |');
   out.push('');
 
   out.push('### Full matrix', '');
