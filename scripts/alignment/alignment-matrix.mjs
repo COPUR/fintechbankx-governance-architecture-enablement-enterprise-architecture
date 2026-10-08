@@ -71,7 +71,8 @@ const STATUSES = {
 };
 const COLUMNS = ['id', 'pillar', 'monolith_source', 'capability', 'target_repo', 'kind', 'status', 'evidence', 'parity', 'notes'];
 // Latest regression-parity result for the row (ADR-029): '<date> <run>: <n> match, <n> intentional, <n> regression'.
-export const PARITY_RE = /^\d{4}-\d{2}-\d{2} [a-z0-9-]+: (\d+) match, (\d+) intentional, (\d+) regression$/;
+// '<date> <run>-<sha7>: ...' -- the label ends in the short sha of the service revision that was tested.
+export const PARITY_RE = /^\d{4}-\d{2}-\d{2} [a-z0-9-]+-[0-9a-f]{7,40}: (\d+) match, (\d+) intentional, (\d+) regression$/;
 
 export function parseCsv(text) {
   const rows = [];
@@ -123,7 +124,7 @@ export function validate(rows) {
     if (rec.evidence && !/^https:\/\/github\.com\/COPUR\/[A-Za-z0-9._-]+\/pull\/\d+$/.test(rec.evidence)) {
       errors.push(`${at}: evidence must be a COPUR pull request URL`);
     }
-    if (rec.parity && !PARITY_RE.test(rec.parity)) errors.push(`${at}: parity must look like '2026-10-08 core-local: 5 match, 8 intentional, 0 regression'`);
+    if (rec.parity && !PARITY_RE.test(rec.parity)) errors.push(`${at}: parity must look like '2026-10-08 loan-c9de96c: 5 match, 8 intentional, 0 regression' (run label ending in the tested short sha)`);
     if (rec.status === 'in-progress' && !rec.evidence) errors.push(`${at}: in-progress needs a pull request in evidence`);
     if (rec.evidence && t !== '-' && !t.startsWith('proposed:') && !rec.evidence.includes(`/COPUR/${t}/pull/`)) {
       errors.push(`${at}: evidence PR is not in the target repo ${t}`);
@@ -198,7 +199,7 @@ export function render(records) {
 function coverage(records, monolith) {
   const sources = records.map((r) => r.monolith_source).join(' ');
   const missing = [];
-  const skip = new Set(['.git', '.github', '.gradle', 'build', 'node_modules', 'gradle', 'docs', 'src', 'config', '.idea', 'contracts', 'api', 'scripts']);
+  const skip = new Set(['.git', '.github', '.gradle', 'build', 'node_modules', 'gradle', 'docs', 'src', 'config', '.idea', 'scripts']);
   for (const e of fs.readdirSync(monolith, { withFileTypes: true })) {
     if (!e.isDirectory() || e.name.startsWith('.') || skip.has(e.name)) continue;
     if (!sources.includes(e.name)) missing.push(`folder ${e.name}/`);
@@ -207,6 +208,14 @@ function coverage(records, monolith) {
   for (const m of settings.matchAll(/^\s*include\s+'([^']+)'/gm)) {
     const top = m[1].split(':')[0];
     if (!sources.includes(top)) missing.push(`gradle module ${m[1]}`);
+  }
+  // Contract files: each file under api/ and contracts/ is named in a row, or matched by a glob in one (GV-03).
+  const globs = [...sources.matchAll(/[\w./-]*\*[\w./*-]*/g)].map((m) => new RegExp(`^${m[0].replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*')}$`));
+  const walk = (d) => (fs.existsSync(path.join(monolith, d))
+    ? fs.readdirSync(path.join(monolith, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]))
+    : []);
+  for (const f of [...walk('api'), ...walk('contracts')]) {
+    if (!sources.includes(f) && !globs.some((g) => g.test(f))) missing.push(`contract file ${f}`);
   }
   const mig = path.join(monolith, 'src/main/resources/db/migration');
   for (const f of fs.readdirSync(mig).filter((f) => /^V\d+__/.test(f))) {
@@ -230,7 +239,7 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
       console.error(`monolith items with no matrix row:\n- ${missing.join('\n- ')}`);
       process.exit(1);
     }
-    console.log('coverage: every monolith top-level folder, Gradle module and root migration has a row');
+    console.log('coverage: every monolith top-level folder, Gradle module, root migration and contract file has a row');
   }
   const md = fs.readFileSync(MD, 'utf8');
   const start = md.indexOf(BEGIN), end = md.indexOf(END);

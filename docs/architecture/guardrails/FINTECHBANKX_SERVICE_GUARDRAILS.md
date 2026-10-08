@@ -8,16 +8,32 @@ This profile says how it applies to the 26 fintechbankx repositories. Where the 
 the fintechbankx repositories, and the difference is listed in section 6. Recorded as ADR-028 and ADR-029 in
 `fintechbankx-governance-architecture-enablement-adr-runbooks`.
 
-## 1. The 26 domains
+## 1. The 26 repositories and their bounded contexts
 
-The decomposition is the repository bootstrap manifest
+"The 26 domains" in the programme statement means the 26 repositories of the repository bootstrap manifest
 (`docs/enterprisearchitecture/implementation-development/transformation/workspace-ddd-eda-2026-03-13/bootstrap/repository-bootstrap-manifest.csv`,
-25 rows) plus this repository: 15 service repos, 6 platform repos, 5 governance repos. Actual vs canonical names,
-service ids and event namespaces are in `.claude/skills/fbx-domain-map/SKILL.md`. The monolith-to-repo
-[alignment matrix](../../alignment/MONOLITH_TO_REPO_ALIGNMENT_MATRIX.md) maps every monolith module onto these 26;
-its check fails if a repository has no row. Monolith capabilities that fit none of the 26 are listed there as
-`proposed:` repositories and wait for the user's decision; they are not silently folded into a domain they do not
-belong to.
+25 rows) plus this repository: 15 service repos, 6 platform repos, 5 governance repos. Only the 15 service repos
+hold business domains. They belong to six bounded contexts (ADR-023), each with its context code:
+
+| Context | Code | Service repositories |
+|---|---|---|
+| Lending | `ln` | loan-lifecycle-core |
+| Payments | `pay` | initiation-settlement, recurring-mandates, bulk-orchestration, request-to-pay |
+| Customer | `cus` | customer-profile-kyc-core |
+| Risk | `rsk` | risk-decisioning-core |
+| Compliance | `cmp` | compliance-evidence-core |
+| Open finance | `of` | consent-auth-service, retail-data, corporate-data, payee-verification, banking-metadata, open-data-products-catalog, open-data-atm-directory |
+
+The platform repos (identity, mesh, event streaming, observability, Terraform modules, CI/CD templates) and the
+governance repos carry no business domain. Actual vs canonical names, service ids and event namespaces are in
+`.claude/skills/fbx-domain-map/SKILL.md`.
+
+The monolith-to-repo [alignment matrix](../../alignment/MONOLITH_TO_REPO_ALIGNMENT_MATRIX.md) maps every monolith
+module onto these 26; its check fails if a repository has no row. Monolith capabilities that fit none of the 26 are
+listed there as `proposed:` repositories and wait for the user's decision; they are not silently folded into a
+domain they do not belong to. **The decomposition is not closed yet:** the accounts, balances and ledger system of
+record (matrix row UN-04) has no owner among the 26, and payments (LP-05) and the open-finance account read models
+(OF-02, OF-03, OF-05) depend on it. Until UN-04 is decided, each dependant records an interim source (section 4).
 
 ## 2. Package root and layer layout
 
@@ -58,8 +74,13 @@ property, and renaming it in a running extraction only adds churn. Rules:
 3. Classes in `infrastructure..` annotated as controllers or listeners depend on `domain.port.in..` and not on
    `application..` implementations.
 4. Implementations of `domain.port.out` interfaces live in `infrastructure..`.
+5. **One root per repository** (section 2): every class under `src/main/java` sits under the repository's one root,
+   and no class lives in another context's aggregate package. Review-only today: the shared gate treats every
+   package prefix with a `.domain` sub-package as a root, so a second root passes rules 1 to 4. The governance
+   pillar has asked Platform to pin the root per repository in the gate.
 
-The rules run on `./gradlew check` (ADR-027). They are also enforced centrally: the shared
+Rules 1 to 4 run on `./gradlew check` (ADR-027). They are also enforced centrally, once cicd-templates PR #11
+merges: the shared
 `java-service-ci.yml` workflow in `fintechbankx-platform-delivery-iac-cicd-templates` runs its ArchUnit gate with the
 four rules against the compiled classes, whatever the repository's own tests check. A repository's own ArchUnit test
 does not prove conformance if its rules are looser than the shared gate's. Every repository with "Ports in: no"
@@ -69,12 +90,17 @@ in the same layout pass. `allowEmptyShould(true)` only for a package that is emp
 ## 4. Data rules
 
 - One owner per data set; no service reads or writes another service's store; cross-context data moves by API or
-  event (ADR-021).
+  event (ADR-021). A repository never holds another context's aggregate, not even as a copy: a copied aggregate is a
+  second owner. Call the owning API or consume its events.
 - The engine is chosen per service. A system-of-record store carries versioned migrations (Flyway for SQL;
   Mongock or an equivalent versioned change log for MongoDB indexes and document changes) and is backed up.
 - A read model (for example the open-finance MongoDB and Redis read models, ADR-021 "Known deviations") is private
   to its service, uses its own credentials, and can be rebuilt from its source events or the owning API. This
   fits the guardrails.
+- A dependency (read model or synchronous call) whose owning context is unhomed is a known deviation. The
+  dependant names its interim source in its matrix row: the monolith behind an anti-corruption layer, or a stub
+  that is never deployed to production. A slice with such a dependency is not cut over until the owner exists or
+  the interim source is recorded (runbook `RUNBOOK-EXTRACT-service-cutover.md`, preconditions).
 
 ## 5. Tests and fitness functions
 
@@ -108,9 +134,9 @@ use-case interfaces under `domain.port.in`. This is a snapshot; the owning pilla
 |---|---|---|---|---|---|---|---|---|
 | loan-lifecycle-core | PR #14 | yes | yes | **no** | yes | Flyway | **no (`test`)** | ports in; ADR-027 |
 | payment initiation-settlement | PR #14 | yes | yes | **no** | yes | Flyway | **no (`test`)** | ports in; ADR-027 |
-| payment recurring-mandates | main | **no** (`DistributedConsentService` imports Spring) | yes | yes | **no** | **none** | yes | rule 1; ArchUnit; no own schema |
-| payment bulk-orchestration | main | **no** (same class) | yes | yes | **no** | **none** | yes | rule 1; ArchUnit; no own schema |
-| payment request-to-pay | main | **no** (same class) | yes | yes | **no** | Flyway | yes | rule 1; ArchUnit |
+| payment recurring-mandates | main (9d35116) | **no** (`DistributedConsentService` imports Spring) | yes | yes | **no** | **none** | yes | rule 1; ArchUnit; no own schema; rule 5: second root `com.enterprise.openfinance.domain|application|infrastructure` holds copies of the consent context's `Consent` and `Participant` aggregates and `ConsentAuthorizationSaga`. PR #13 removes the second root |
+| payment bulk-orchestration | main (1c8301d) | **no** (same class) | yes | yes | **no** | **none** | yes | rule 1; ArchUnit; no own schema; rule 5: same copied consent and participant aggregates. PR #13 removes the second root |
+| payment request-to-pay | main (00d8207) | **no** (same class) | yes | yes | **no** | Flyway | yes | rule 1; ArchUnit; rule 5: same copied consent and participant aggregates. PR #14 removes the second root |
 | customer-profile-kyc-core | PR #13 (c3596f2) | yes | yes | yes | yes | Flyway | yes | none found at c3596f2; the shared ArchUnit gate passes rules 1 to 4 |
 | risk-decisioning-core | PR #13 (3caaccd) | yes | yes | yes | yes | Flyway | yes | none found at 3caaccd. Before 44043ea `RiskController` used `application.RiskAssessmentService` (rule 3), which the repo's own looser ArchUnit test let through |
 | compliance-evidence-core | PR #13 | yes | yes | yes | yes | Flyway | yes | none found |
