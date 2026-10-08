@@ -167,15 +167,21 @@ Examples:
 
 ### Topic naming
 
-Format:
+Format: one topic per aggregate (owner decision 2026-10-08, ADR-019):
 
-`evt.<context-code>.<aggregate>.<event-name>.v<major>`
+`evt.<context-code>.<aggregate>.v<major>`
 
 Examples:
 
-1. `evt.of.consent.created.v1`
-2. `evt.pay.payment.settled.v1`
-3. `evt.ln.loan.disbursed.v1`
+1. `evt.of.consent.v1`
+2. `evt.pay.payment.v1`
+3. `evt.ln.loan.v1`
+
+Every event of the aggregate goes to its topic, keyed by the aggregate id, so one aggregate's events stay
+ordered in one partition. The event is named by its event type (below), carried in the envelope and in the
+`eventType` record header. Consumers skip event types they do not handle. The topic major changes only when
+the key, partition count or cleanup policy changes; a breaking change to one event is a new event major on
+the same topic.
 
 ### Event type (header/payload metadata)
 

@@ -102,6 +102,10 @@ in the same layout pass. `allowEmptyShould(true)` only for a package that is emp
   dependant names its interim source in its matrix row: the monolith behind an anti-corruption layer, or a stub
   that is never deployed to production. A slice with such a dependency is not cut over until the owner exists or
   the interim source is recorded (runbook `RUNBOOK-EXTRACT-service-cutover.md`, preconditions).
+- Domain events go through the service's transactional outbox to one topic per aggregate,
+  `evt.<ctx>.<aggregate>.v<major>`, keyed by the aggregate id, with the `eventType`, `eventId` and `correlationId`
+  record headers (ADR-019, owner decision 2026-10-08). A consumer skips event types it does not handle and never
+  dead-letters them. Per-event topics (`evt.<ctx>.<aggregate>.<event>.v1`) are not used.
 
 ## 5. Tests and fitness functions
 

@@ -42,14 +42,14 @@ The FAPI/DPoP guard exempts only `open-products-service.yaml` and `atm-directory
 
 | Element | Format | Example |
 |---|---|---|
-| Topic | `evt.<ctx>.<aggregate>.<event>.v<major>` | `evt.ln.loan.disbursed.v1` |
-| Event type (header and payload) | `<Context>.<Aggregate>.<PastTenseEvent>.v<major>` | `Lending.Loan.Disbursed.v1` |
+| Topic (one per aggregate, ADR-019) | `evt.<ctx>.<aggregate>.v<major>` | `evt.ln.loan.v1` |
+| Event type (`eventType` header and payload) | `<Context>.<Aggregate>.<PastTenseEvent>.v<major>` | `Lending.Loan.Disbursed.v1` on `evt.ln.loan.v1` |
 | Consumer group | `cg.<service-id>.<purpose>.v<major>` | `cg.svc-cmp-evidence.payment-compliance-check.v1` |
 | Dead-letter topic (consumer-owned: the consumer's own namespace, ADR-019) | `evt.<ctx>.<aggregate>.dlq.v<major>` | `evt.ln.loan.dlq.v1` for a loan consumer failing on a payment event |
 
 Context codes: `of`, `ln`, `pay`, `cus`, `rsk`, `cmp`, `idn`, `msh`, `evt`, `obs`, `dly`, `iac`, `ctr`, `gov`. Each service's namespace is fixed in `repository-bootstrap-manifest.csv` (for example `evt.ln.loan`, `evt.pay.mandate`, `evt.cus.customer`); a service publishes only under its own namespace.
 
-Envelope (every event): `eventId` (UUID), `eventType`, `occurredAt` (UTC ISO-8601), `aggregateId`, `aggregateVersion`, `correlationId` / `x-fapi-interaction-id`, `causationId`, `producer` (service id), then the `data` payload. Keys are the aggregate id so one aggregate's events stay ordered in one partition. Payloads carry ids and facts, not PII snapshots; mask or omit personal data.
+Envelope (every event): `eventId` (UUID), `eventType`, `occurredAt` (UTC ISO-8601), `aggregateId`, `aggregateVersion`, `correlationId` / `x-fapi-interaction-id`, `causationId`, `producer` (service id), then the `data` payload. Keys are the aggregate id so one aggregate's events stay ordered in one partition of its aggregate topic. Headers `eventType`, `eventId` and `correlationId` repeat the envelope; consumers route on `eventType` and skip types they do not handle. A breaking change to one event is a new event major on the same topic (dual-publish both majors); the topic major changes only with key, partitions or cleanup policy. Payloads carry ids and facts, not PII snapshots; mask or omit personal data.
 
 Compatibility: adding an optional field is a minor change. Removing or renaming a field, changing a type or changing semantics is a new major version on a **new topic** (`...v2`); producers dual-publish until all consumers listed in the provider README's `consumed_events` have moved.
 
