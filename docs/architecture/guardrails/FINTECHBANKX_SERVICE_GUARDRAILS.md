@@ -111,7 +111,7 @@ in the same layout pass. `allowEmptyShould(true)` only for a package that is emp
 
 - TPP-facing ids (ADR-025 item 5): an id in the path that names the request's target answers one `404` with one
   fixed message per resource type whether it is unknown or belongs to another TPP; an id the body only references
-  (`Data.ConsentId`) answers one uniform `403`. Account ids on account-information paths follow the path rule: an
+  (`Data.ConsentId`) answers one uniform `403`. Account ids on account-information paths (retail, corporate and banking-metadata services) follow the path rule: an
   `AccountId` that does not exist, belongs to another PSU, or belongs to this PSU but is outside the consent gets the
   same `404` "Account not found", so the status never shows that an account exists outside what the PSU shared.
   `403` is kept for an account inside the consent whose token or consent lacks the endpoint's permission (for
