@@ -58,7 +58,7 @@ The usual chain is `fbx-runner` first, then `fbx-investigator` only for a failur
 
 ## Where sessions load agents from
 
-Claude Code loads these definitions from the `.claude/agents/` of the checkout a session opens, at session start. A pin or a new agent reaches a session only once it is on the branch that session checks out (normally `main`) and the session restarts; a service repo gets it only when `scripts/claude/install-claude-assets.sh --project <repo>` is re-run there. Until then a caller can pass `model` per call, but the pinned `effort` does not apply.
+Claude Code reads these definitions from the `.claude/agents/` of the checkout a session works in, and picks up new or changed files there during the session. A session gets them when its local checkout of this repository has them: after they merge to `main` and the checkout is updated, or sooner by checking out this branch in that checkout. A service repo gets them only when `scripts/claude/install-claude-assets.sh --project <repo>` is re-run there. Without them, a caller can pass `model` per call, but no pinned `effort` applies.
 
 Every agent keeps to the same boundaries: repository rules first, everything it produces is Proposed, and no external actions (push, PR, deploy, apply, repo or topic creation) without the user. Agents cannot start other agents, so each one ends its report with hand-offs to the role that should pick up the next piece. Delegate from the main session, for example "use the data-contracts-architect agent to design the loan-disbursed event".
 
