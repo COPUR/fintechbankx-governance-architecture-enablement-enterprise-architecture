@@ -122,17 +122,23 @@ in the same layout pass. `allowEmptyShould(true)` only for a package that is emp
   `kafka-strimzi` profile); `PLAINTEXT`, `SASL_PLAINTEXT` and an unset protocol refuse start-up. The check is on by
   default; only the `local` profile and tests switch it off. It covers routes a chart check cannot see (argument
   files, custom environment names); it adds to the chart refusals below, it does not replace them.
-- Chart refusals: a service chart fails to render, from values or `extraEnv`, when it sets any of these classes
-  (reference implementation: cicd-templates `_helpers.tpl`):
+- Chart refusals: a service chart fails to render, from values or `extraEnv`, when it sets anything in at least
+  these classes (reference implementation: cicd-templates `_helpers.tpl`):
   - config sources: `SPRING_CONFIG_IMPORT`, `SPRING_CONFIG_LOCATION` and `SPRING_CONFIG_ADDITIONAL_LOCATION`; a
     service that needs a config tree gets it only through a chart-rendered value on the fixed mount
     `optional:configtree:/etc/fintechbankx/config/`;
   - profiles: the `local` profile and any `SPRING_PROFILES_*` override;
   - the start-up assertion's off switch (for example `FINTECHBANKX_TLS_ENFORCE`) and `SPRING_APPLICATION_JSON`;
-  - JVM option routes (`JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS`, `_JAVA_OPTIONS`) that name the datasource,
-    `spring.config` or `spring.profiles`, or read options from a file;
-  - datasource override keys in any spelling, whether set as `value`, `valueFrom` or through an `ExternalSecret`
-    (no datasource, Flyway, Liquibase or R2DBC URL keys);
+  - JVM option routes (`JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS`, `_JAVA_OPTIONS`) that name the datasource, TLS or
+    the trust store, the Kafka protocol, the start-up assertion, `spring.config` or `spring.profiles`, or read
+    options from a file;
+  - Kafka TLS values: `security.protocol` other than `SASL_SSL` or `SSL` matching the chart's Kafka runtime (MSK or
+    Strimzi), and any endpoint identification other than `https`;
+  - sources the guard cannot read: `envFrom`, `ExternalSecret` `dataFrom`, `valueFrom` on a checked name, variable
+    references (`$(VAR)`, `${...}`), and non-ASCII or malformed names;
+  - data-store and Kafka client override keys in any spelling, whether set as `value`, `valueFrom` or through an
+    `ExternalSecret` (no datasource, Flyway, Liquibase or R2DBC URL keys, and no key that overrides a data store's
+    or the Kafka client's TLS settings; the reference guard lists the exact prefixes);
   - a `DB_URL` that breaks the strict rules: TLS parameters only in the query string, `sslmode` exactly once and
     equal to `verify-full`, `sslrootcert` set once to the mounted bundle, lower-case names and no parameter that can
     bypass certificate or host name verification.
