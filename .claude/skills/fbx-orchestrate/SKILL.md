@@ -1,15 +1,18 @@
 ---
 name: fbx-orchestrate
-description: "Start a FinTechBankX work round through the fbx-orchestrator agent, which assigns each sub-task to the right agent at its pinned model and effort and applies the economy rules (one push per repo per round, diff-only re-checks, parity per head set, cheap agents for mechanical work). Use at the start of every round, or for any multi-step task, instead of choosing worker models by hand."
+description: "Start a FinTechBankX work round: the fbx-orchestrator agent plans it (which agent, at which pinned model and effort, in which order, under which economy rule), then this session dispatches each row. Use at the start of every round, or for any multi-step task, instead of choosing worker models by hand."
 argument-hint: "[plan only] <work items or task>"
 ---
 
 # fbx-orchestrate
 
-1. Collect this round's work items: the thread's open checklist, the coordinator's latest relay, and open review findings on the PRs this thread owns. Note each repo's branch, its current head and the last reviewed head.
-2. Call the Agent tool once with `subagent_type: fbx-orchestrator` and no `model` or `effort` override. In the prompt, give the work items, the repos and branches this thread owns, the last reviewed heads, and `plan only` if `$ARGUMENTS` starts with it.
-3. When it returns, act on its report:
-   - **Ready to push**: push each listed repo once, to its open PR branch, with the commit summary given. Do not push a repo whose local checks did not pass.
-   - **Decisions needed**: put them to the owner on one decision card, with the recommended default.
-   - **Hand-offs**: one end-of-round message to the coordinator with all heads, results and hand-offs together.
-4. Do not start other workers for the same items in parallel. If the orchestrator reports that an agent is missing, update this session's EA checkout (see `.claude/README.md`, "Where sessions load agents from") and call it again.
+Project sessions run with nested agents turned off (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`), so the orchestrator plans and this session dispatches.
+
+1. **Collect** this round's work items: the thread's open checklist, the coordinator's latest relay, and open review findings on the PRs this thread owns. Note each repo's path, branch, current head and last reviewed head.
+2. **Plan.** Call the Agent tool once with `subagent_type: fbx-orchestrator` and no `model` or `effort` override. Give it the work items, the repos and branches this thread owns, and the last reviewed heads, and list any agent from its table missing from your Agent tool. If `$ARGUMENTS` starts with `plan only`, show the table and stop.
+3. **Dispatch** the rows in the table's order. Rows in the same parallel group go in one message as several Agent calls. Pass each row's brief verbatim as the prompt. For pinned agents (role agents, `fbx-*`), pass no `model` or `effort`. For `general-purpose`, `Explore` or `Plan`, pass the row's `model` and `effort`. Dispatch conditional rows only when their condition is met.
+4. **Check** each report against the row's "done when". A "passes" claim needs a command and exit code. Re-dispatch a row once with a sharper brief if it missed; otherwise carry the gap into the end-of-round message.
+5. **Finish the round:**
+   - Push each repo once, after its `fbx-runner` local-check row passed, to its open PR branch.
+   - Put the owner's decisions on one decision card, with the default.
+   - Send the coordinator one end-of-round message with every head, result and hand-off.
