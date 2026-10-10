@@ -43,6 +43,23 @@ An invocation that passes its own `effort`, or the `CLAUDE_CODE_EFFORT_LEVEL` en
 
 The skills carry no `model` or `effort` key on purpose. They are reference material that any session or agent loads, and a skill's `model` or `effort` switches the loading session for the rest of its turn, which would silently lower or raise the level of whoever loaded it.
 
+## Task agents
+
+Role agents carry architecture judgement. Most worker steps need none, so four task agents do them on the cheapest model that is good enough. Pick by the task, not by the repo:
+
+| Agent | Task | Model | Effort |
+|---|---|---|---|
+| [`fbx-scout`](agents/fbx-scout.md) | Read-only search: where something lives, what changed between commits | `claude-haiku-5-5` | `medium` |
+| [`fbx-scribe`](agents/fbx-scribe.md) | Mechanical file work whose content is already decided: memory files, copying run outputs, exact text edits | `claude-haiku-5-5` | `low` |
+| [`fbx-runner`](agents/fbx-runner.md) | Run builds, tests, parity runs and CI gates, read CI logs, report exactly; triage failures of known cause | `claude-sonnet-5-5` | `medium` |
+| [`fbx-investigator`](agents/fbx-investigator.md) | Root cause of an unexplained failure, flaky test, parity regression or cut-over evidence | `claude-opus-5-5` | `high` |
+
+The usual chain is `fbx-runner` first, then `fbx-investigator` only for a failure the runner classes as unknown, then the role agent that owns the fix (`application-architect` for service code). Reviews go straight to the role agent. A session that calls a task agent does not pass its own `model` or `effort`, so the pins hold.
+
+## Where sessions load agents from
+
+Claude Code loads these definitions from the `.claude/agents/` of the checkout a session opens, at session start. A pin or a new agent reaches a session only once it is on the branch that session checks out (normally `main`) and the session restarts; a service repo gets it only when `scripts/claude/install-claude-assets.sh --project <repo>` is re-run there. Until then a caller can pass `model` per call, but the pinned `effort` does not apply.
+
 Every agent keeps to the same boundaries: repository rules first, everything it produces is Proposed, and no external actions (push, PR, deploy, apply, repo or topic creation) without the user. Agents cannot start other agents, so each one ends its report with hand-offs to the role that should pick up the next piece. Delegate from the main session, for example "use the data-contracts-architect agent to design the loan-disbursed event".
 
 If the `book-skills` plugin is installed, each agent also names the book skills it may consult for depth. They are optional; the project skills stand on their own.
