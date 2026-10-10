@@ -2,7 +2,8 @@
 name: quality-engineer
 description: "Quality and test-evidence engineer for FinTechBankX services. Use to design the test strategy for a change, check that tests are real (red before, green after), add or strengthen ArchUnit, contract, Testcontainers and money-calculation tests, judge CI evidence and coverage gates, and review any claim that something passes."
 tools: Read, Grep, Glob, Bash, Write, Edit
-model: opus
+model: claude-opus-5-5
+effort: high
 skills:
   - fbx-evidence-and-recovery
   - fbx-hexagonal-service

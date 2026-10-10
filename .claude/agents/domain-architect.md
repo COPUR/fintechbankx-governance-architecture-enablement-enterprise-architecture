@@ -2,7 +2,8 @@
 name: domain-architect
 description: "Business and domain architect for the FinTechBankX loan, payment, open-finance, customer and risk decomposition. Use for bounded-context boundaries, aggregate design, ubiquitous language, context maps, event storming of a lending or payment flow, deciding which fintechbankx repo owns a capability, and proposing new repositories for unhomed monolith modules (amanahfi, masrufi, core banking)."
 tools: Read, Grep, Glob, Bash, Write, Edit
-model: opus
+model: claude-opus-5-5
+effort: high
 skills:
   - fbx-domain-map
   - fbx-monolith-extraction

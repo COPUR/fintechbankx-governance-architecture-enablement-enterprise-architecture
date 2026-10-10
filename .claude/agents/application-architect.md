@@ -3,6 +3,7 @@ name: application-architect
 description: "Application architect and lead developer for FinTechBankX hexagonal Java 23 / Spring Boot 3.3 services. Use to implement or review a use case, aggregate, port, adapter or endpoint in a loan, payment, customer, risk, compliance or open-finance repo, to fix hexagonal-boundary violations, to add ArchUnit rules, or to make a split repo build standalone."
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: claude-fable-5-1
+effort: high
 skills:
   - fbx-hexagonal-service
   - fbx-evidence-and-recovery

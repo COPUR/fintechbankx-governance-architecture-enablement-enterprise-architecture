@@ -2,7 +2,8 @@
 name: migration-lead
 description: "Program and migration lead for the FinTechBankX monolith-to-microservices transformation. Use to plan or sequence extraction waves and slices, write RUNBOOK-EXTRACT runbooks, keep backlog boards and execution-status docs honest, coordinate cross-repo change order (contract, provider, catalog, consumer), and decide which role should take each piece of work."
 tools: Read, Grep, Glob, Bash, Write, Edit
-model: opus
+model: claude-opus-5-5
+effort: medium
 skills:
   - fbx-monolith-extraction
   - fbx-change-governance
