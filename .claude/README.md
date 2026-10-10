@@ -14,6 +14,7 @@ Claude Code loads them automatically in sessions opened in this repository. To u
 | [`fbx-monolith-extraction`](skills/fbx-monolith-extraction/SKILL.md) | Moving a slice out of the monolith, making a split repo build standalone, writing a RUNBOOK-EXTRACT runbook |
 | [`fbx-change-governance`](skills/fbx-change-governance/SKILL.md) | Starting work in any fintechbankx repo: rules, ownership, required CI gates, publication guardrails, ADR triggers |
 | [`fbx-evidence-and-recovery`](skills/fbx-evidence-and-recovery/SKILL.md) | Judging whether a claim is proven, reviewing tests, recovering from a wrong change or decision |
+| [`fbx-orchestrate`](skills/fbx-orchestrate/SKILL.md) | Starting a work round through `fbx-orchestrator` |
 
 ## Role agents
 
@@ -41,7 +42,7 @@ Each agent pins a full model ID and an `effort` level in its frontmatter, so a r
 
 An invocation that passes its own `effort`, or the `CLAUDE_CODE_EFFORT_LEVEL` environment variable, overrides these levels; an invocation `model` overrides the pin. Use that only for a one-off, and change a pin or level here only on purpose and record why.
 
-The skills carry no `model` or `effort` key on purpose. They are reference material that any session or agent loads, and a skill's `model` or `effort` switches the loading session for the rest of its turn, which would silently lower or raise the level of whoever loaded it.
+The skills, `fbx-orchestrate` included, carry no `model` or `effort` key on purpose. They are reference material that any session or agent loads, and a skill's `model` or `effort` switches the loading session for the rest of its turn, which would silently lower or raise the level of whoever loaded it.
 
 ## Task agents
 
@@ -56,11 +57,15 @@ Role agents carry architecture judgement. Most worker steps need none, so four t
 
 The usual chain is `fbx-runner` first, then `fbx-investigator` only for a failure the runner classes as unknown, then the role agent that owns the fix (`application-architect` for service code). Reviews go straight to the role agent. A session that calls a task agent does not pass its own `model` or `effort`, so the pins hold.
 
+## Orchestrator
+
+[`fbx-orchestrator`](agents/fbx-orchestrator.md) (`claude-sonnet-5-5`, `medium`) is the entry point for a round. It splits a thread's work items into sub-tasks, assigns each to the agent and pinned model and effort in its table, applies the six economy rules, dispatches the sub-tasks (subagents may start subagents up to three levels deep), checks the evidence and returns one report: results, repos ready to push, decisions for the owner and hand-offs. It never pushes or posts. A session starts a round with the [`fbx-orchestrate`](skills/fbx-orchestrate/SKILL.md) skill (`/fbx-orchestrate <work items>`, or `/fbx-orchestrate plan only <work items>` for the table alone), or by calling the agent directly. The skill carries no `model` or `effort` key, so the calling session keeps its own.
+
 ## Where sessions load agents from
 
 Claude Code reads these definitions from the `.claude/agents/` of the checkout a session works in, and picks up new or changed files there during the session. A session gets them when its local checkout of this repository has them: after they merge to `main` and the checkout is updated, or sooner by checking out this branch in that checkout. A service repo gets them only when `scripts/claude/install-claude-assets.sh --project <repo>` is re-run there. Without them, a caller can pass `model` per call, but no pinned `effort` applies.
 
-Every agent keeps to the same boundaries: repository rules first, everything it produces is Proposed, and no external actions (push, PR, deploy, apply, repo or topic creation) without the user. Agents cannot start other agents, so each one ends its report with hand-offs to the role that should pick up the next piece. Delegate from the main session, for example "use the data-contracts-architect agent to design the loan-disbursed event".
+Every agent keeps to the same boundaries: repository rules first, everything it produces is Proposed, and no external actions (push, PR, deploy, apply, repo or topic creation) without the user. Role and task agents have no Agent tool, so they cannot start other agents and each one ends its report with hand-offs; only `fbx-orchestrator` dispatches. Delegate from the main session, for example "use the data-contracts-architect agent to design the loan-disbursed event".
 
 If the `book-skills` plugin is installed, each agent also names the book skills it may consult for depth. They are optional; the project skills stand on their own.
 
