@@ -120,9 +120,13 @@ in the same layout pass. `allowEmptyShould(true)` only for a package that is emp
   `SPRING_CONFIG_ADDITIONAL_LOCATION` from values and `extraEnv`. A service that needs a config tree gets it only
   through a chart-rendered value on the fixed mount `optional:configtree:/etc/fintechbankx/config/`.
 - Transport security at start-up: every service asserts when it starts that its datasource URL carries
-  `sslmode=verify-full` and that its Kafka client uses `SASL_SSL`, and refuses to start otherwise. This covers
-  routes a chart check cannot see (argument files, custom environment names); it adds to the chart check, it does
-  not replace it.
+  `sslmode=verify-full` and that its Kafka client's `security.protocol` is `SASL_SSL` (MSK IAM) or `SSL` (Strimzi
+  mutual TLS, the `kafka-strimzi` profile); `PLAINTEXT`, `SASL_PLAINTEXT` and an unset protocol refuse start-up.
+  This covers routes a chart check cannot see (argument files, custom environment names); it adds to the chart
+  check, it does not replace it.
+- Charts refuse every switch that would turn that assertion off: the service's own off switch (for example
+  `FINTECHBANKX_TLS_ENFORCE`), the `local` profile, `SPRING_PROFILES_*` overrides, `SPRING_APPLICATION_JSON` and JVM
+  options that name `spring.profiles`.
 
 ## 5. Tests and fitness functions
 
