@@ -116,17 +116,26 @@ in the same layout pass. `allowEmptyShould(true)` only for a package that is emp
   same `404` "Account not found", so the status never shows that an account exists outside what the PSU shared.
   `403` is kept for an account inside the consent whose token or consent lacks the endpoint's permission (for
   example balances without `ReadBalances`). Unserved paths stay deny-by-default `403`.
-- Config sources: charts refuse `SPRING_CONFIG_IMPORT`, `SPRING_CONFIG_LOCATION` and
-  `SPRING_CONFIG_ADDITIONAL_LOCATION` from values and `extraEnv`. A service that needs a config tree gets it only
-  through a chart-rendered value on the fixed mount `optional:configtree:/etc/fintechbankx/config/`.
-- Transport security at start-up: every service asserts when it starts that its datasource URL carries
-  `sslmode=verify-full` and that its Kafka client's `security.protocol` is `SASL_SSL` (MSK IAM) or `SSL` (Strimzi
-  mutual TLS, the `kafka-strimzi` profile); `PLAINTEXT`, `SASL_PLAINTEXT` and an unset protocol refuse start-up.
-  This covers routes a chart check cannot see (argument files, custom environment names); it adds to the chart
-  check, it does not replace it.
-- Charts refuse every switch that would turn that assertion off: the service's own off switch (for example
-  `FINTECHBANKX_TLS_ENFORCE`), the `local` profile, `SPRING_PROFILES_*` overrides, `SPRING_APPLICATION_JSON` and JVM
-  options that name `spring.profiles`.
+- Transport security at start-up: every service asserts when it starts that its datasource URL carries exactly one
+  `sslmode=verify-full` (with the `rds-ca` `sslrootcert` where the chart mounts it) and that its Kafka client's
+  `security.protocol` is `SASL_SSL` (MSK IAM, ADR-024 item 2) or `SSL` (Strimzi mutual TLS, ADR-024 item 4, the
+  `kafka-strimzi` profile); `PLAINTEXT`, `SASL_PLAINTEXT` and an unset protocol refuse start-up. The check is on by
+  default; only the `local` profile and tests switch it off. It covers routes a chart check cannot see (argument
+  files, custom environment names); it adds to the chart refusals below, it does not replace them.
+- Chart refusals: a service chart fails to render, from values or `extraEnv`, when it sets any of these classes
+  (reference implementation: cicd-templates `_helpers.tpl`):
+  - config sources: `SPRING_CONFIG_IMPORT`, `SPRING_CONFIG_LOCATION` and `SPRING_CONFIG_ADDITIONAL_LOCATION`; a
+    service that needs a config tree gets it only through a chart-rendered value on the fixed mount
+    `optional:configtree:/etc/fintechbankx/config/`;
+  - profiles: the `local` profile and any `SPRING_PROFILES_*` override;
+  - the start-up assertion's off switch (for example `FINTECHBANKX_TLS_ENFORCE`) and `SPRING_APPLICATION_JSON`;
+  - JVM option routes (`JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS`, `_JAVA_OPTIONS`) that name the datasource,
+    `spring.config` or `spring.profiles`, or read options from a file;
+  - datasource override keys in any spelling, whether set as `value`, `valueFrom` or through an `ExternalSecret`
+    (no datasource, Flyway, Liquibase or R2DBC URL keys);
+  - a `DB_URL` that breaks the strict rules: TLS parameters only in the query string, `sslmode` exactly once and
+    equal to `verify-full`, `sslrootcert` set once to the mounted bundle, lower-case names and no parameter that can
+    bypass certificate or host name verification.
 
 ## 5. Tests and fitness functions
 
