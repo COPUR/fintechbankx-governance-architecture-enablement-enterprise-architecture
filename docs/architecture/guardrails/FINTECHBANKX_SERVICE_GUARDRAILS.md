@@ -107,6 +107,42 @@ in the same layout pass. `allowEmptyShould(true)` only for a package that is emp
   record headers (ADR-019, owner decision 2026-10-08). A consumer skips event types it does not handle and never
   dead-letters them. Per-event topics (`evt.<ctx>.<aggregate>.<event>.v1`) are not used.
 
+## 4a. API and runtime rules
+
+- TPP-facing ids (ADR-025 item 5): an id in the path that names the request's target answers one `404` with one
+  fixed message per resource type whether it is unknown or belongs to another TPP; an id the body only references
+  (`Data.ConsentId`) answers one uniform `403`. Account ids on account-information paths (retail, corporate and banking-metadata services) follow the path rule: an
+  `AccountId` that does not exist, belongs to another PSU, or belongs to this PSU but is outside the consent gets the
+  same `404` "Account not found", so the status never shows that an account exists outside what the PSU shared.
+  `403` is kept for an account inside the consent whose token or consent lacks the endpoint's permission (for
+  example balances without `ReadBalances`). Unserved paths stay deny-by-default `403`.
+- Transport security at start-up: every service asserts when it starts that its datasource URL carries exactly one
+  `sslmode=verify-full` (with the `rds-ca` `sslrootcert` where the chart mounts it) and that its Kafka client's
+  `security.protocol` is `SASL_SSL` (MSK IAM, ADR-024 item 2) or `SSL` (Strimzi mutual TLS, ADR-024 item 4, the
+  `kafka-strimzi` profile); `PLAINTEXT`, `SASL_PLAINTEXT` and an unset protocol refuse start-up. The check is on by
+  default; only the `local` profile and tests switch it off. It covers routes a chart check cannot see (argument
+  files, custom environment names); it adds to the chart refusals below, it does not replace them.
+- Chart refusals: a service chart fails to render, from values or `extraEnv`, when it sets anything in at least
+  these classes (reference implementation: cicd-templates `_helpers.tpl`):
+  - config sources: `SPRING_CONFIG_IMPORT`, `SPRING_CONFIG_LOCATION` and `SPRING_CONFIG_ADDITIONAL_LOCATION`; a
+    service that needs a config tree gets it only through a chart-rendered value on the fixed mount
+    `optional:configtree:/etc/fintechbankx/config/`;
+  - profiles: the `local` profile and any `SPRING_PROFILES_*` override;
+  - the start-up assertion's off switch (for example `FINTECHBANKX_TLS_ENFORCE`) and `SPRING_APPLICATION_JSON`;
+  - JVM option routes (`JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS`, `_JAVA_OPTIONS`) that name the datasource, TLS or
+    the trust store, the Kafka protocol, the start-up assertion, `spring.config` or `spring.profiles`, or read
+    options from a file;
+  - Kafka TLS values: `security.protocol` other than `SASL_SSL` or `SSL` matching the chart's Kafka runtime (MSK or
+    Strimzi), and any endpoint identification other than `https`;
+  - sources the guard cannot read: `envFrom`, `ExternalSecret` `dataFrom`, `valueFrom` on a checked name, variable
+    references (`$(VAR)`, `${...}`), and non-ASCII or malformed names;
+  - data-store and Kafka client override keys in any spelling, whether set as `value`, `valueFrom` or through an
+    `ExternalSecret` (no datasource, Flyway, Liquibase or R2DBC URL keys, and no key that overrides a data store's
+    or the Kafka client's TLS settings; the reference guard lists the exact prefixes);
+  - a `DB_URL` that breaks the strict rules: TLS parameters only in the query string, `sslmode` exactly once and
+    equal to `verify-full`, `sslrootcert` set once to the mounted bundle, lower-case names and no parameter that can
+    bypass certificate or host name verification.
+
 ## 5. Tests and fitness functions
 
 - Test first: a behaviour change starts with a failing domain or application test (ADR-029). The shared
