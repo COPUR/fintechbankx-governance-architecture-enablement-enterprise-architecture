@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the FinTechBankX project skills (fbx-*) and role agents into another
+# Install the FinTechBankX project skills (fbx-*), role agents and the domain guard hook into another
 # repository's .claude/ directory, or into the user-level Claude directory.
 #
 #   scripts/claude/install-claude-assets.sh --project <repo-dir>   # <repo-dir>/.claude
@@ -64,6 +64,8 @@ install_file() {
 
 for f in "$SRC"/skills/fbx-*/SKILL.md; do install_file "skills/$(basename "$(dirname "$f")")/SKILL.md"; done
 for f in "$SRC"/agents/*.md; do install_file "agents/$(basename "$f")"; done
+install_file "hooks/fbx_domain_guard.py"
+install_file "hooks/settings.snippet.json"
 
 if [ "$DRY" -eq 0 ]; then
   mkdir -p "$TARGET"
@@ -71,4 +73,5 @@ if [ "$DRY" -eq 0 ]; then
   mv "$MANIFEST.tmp" "$MANIFEST"
 fi
 echo "installed into $TARGET (restart Claude Code to pick up new agents)"
+echo "to turn on the domain guard hook, merge $TARGET/hooks/settings.snippet.json into $TARGET/settings.json (see .claude/hooks/README.md)"
 exit $rc
