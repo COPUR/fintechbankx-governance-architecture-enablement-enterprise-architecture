@@ -40,6 +40,10 @@ This manifest starts transformation by defining target repositories with aligned
 | fintechbankx-contracts-asyncapi-catalog | Contracts | Governance and Contract Control | svc-ctr-asyncapi-catalog | app.ctr.asyncapi-catalog | db_ctr_asyncapi_catalog_prod | evt.ctr.asyncapi | API Governance Guild | 4 |
 | fintechbankx-contracts-schema-registry | Contracts | Governance and Contract Control | svc-ctr-schema-registry | app.ctr.schema-registry | db_ctr_schema_registry_prod | evt.ctr.schema | API Governance Guild | 4 |
 | fintechbankx-governance-architecture-adr-runbooks | Governance | Governance and Contract Control | svc-gov-architecture-runbooks | app.gov.architecture-runbooks | N/A | evt.gov.architecture | Architecture Board | 4 |
+| neo-fintechbankx-corebanking-accounts-ledger-service | Core Banking | Lending and Money Movement Tribe | svc-acc-accounts-ledger | app.acc.accounts-ledger | db_acc_accounts_ledger_prod | evt.acc.account | Payment Orchestration Squad | 3 |
+| neo-fintechbankx-islamicfinance-financing-service | Islamic Finance | Lending and Money Movement Tribe | svc-isf-financing | app.isf.financing | db_isf_financing_prod | evt.isf.financing | Loan Lifecycle Squad | 5 |
+| neo-fintechbankx-openfinance-insurance-data-quotes | Open Finance | Open Finance Tribe | svc-of-insurance-data-quotes | app.of.insurance-data-quotes | db_of_insurance_data_quotes_prod | evt.of.insurance | Retail Financial Data Squad | 2 |
+| neo-fintechbankx-openfinance-fx-quotes-service | Open Finance | Open Finance Tribe | svc-of-fx-quotes | app.of.fx-quotes | db_of_fx_quotes_prod | evt.of.fx | Corporate Financial Data Squad | 5 |
 
 ## Notes
 

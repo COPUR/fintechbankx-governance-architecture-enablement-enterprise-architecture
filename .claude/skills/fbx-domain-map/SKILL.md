@@ -45,7 +45,11 @@ The GitHub repositories were created with longer names than the canonical names 
 | `fintechbankx-governance-api-contracts-schema-registry` | `fintechbankx-contracts-schema-registry` | `svc-ctr-schema-registry` | `evt.ctr.schema` | 4 | `database/*.sql` (no Avro/JSON schemas yet) |
 | `fintechbankx-governance-architecture-enablement-adr-runbooks` | `fintechbankx-governance-architecture-adr-runbooks` | `svc-gov-architecture-runbooks` | `evt.gov.architecture` | 4 | ADRs, runbooks, compliance mappings |
 | `fintechbankx-governance-architecture-enablement-enterprise-architecture` | `fintechbankx-enterprise-architecture` | n/a | n/a | n/a | architecture docs, strategy, PlantUML |
-| `enterprise-loan-management-system` | (source monorepo) | n/a | n/a | n/a | everything above, plus the unhomed modules in section 4 |
+| `neo-fintechbankx-corebanking-accounts-ledger-service` | same | `svc-acc-accounts-ledger` | `evt.acc.account` | 3 | new (ADR-030): accounts and ledger, from the amanahfi accounts context and the bank-wide intent |
+| `neo-fintechbankx-islamicfinance-financing-service` | same | `svc-isf-financing` | `evt.isf.financing` | 5 | new (ADR-030): amanahfi financing core, masrufi product types |
+| `neo-fintechbankx-openfinance-insurance-data-quotes` | same | `svc-of-insurance-data-quotes` | `evt.of.insurance` | 2 | new (ADR-030): `insurancedata`, `insurancequotes`. No `-service` suffix: created that way |
+| `neo-fintechbankx-openfinance-fx-quotes-service` | same | `svc-of-fx-quotes` | `evt.of.fx` | 5 (deferred) | new (ADR-030): `fxservices`, after the accounts ledger is live |
+| `enterprise-loan-management-system` | (source monorepo) | n/a | n/a | n/a | everything above, plus the modules still unhomed in section 4 |
 
 ## 2. Tribes and squads
 
@@ -63,7 +67,9 @@ The GitHub repositories were created with longer names than the canonical names 
 | Customer (`cus`) | `CustomerProfile`, `KycStatus`, credit limit and reservation | `db_cus_profile_kyc_<env>` |
 | Risk (`rsk`) | `RiskAssessment`, `RiskDecision`, rules, decision logs | `db_rsk_decisioning_<env>` |
 | Compliance (`cmp`) | `AuditRecord`, `LiabilityEvidence`, dispute evidence | `db_cmp_evidence_<env>` |
-| Open Finance (`of`) | `Consent`, account and transaction read models, payment intent, idempotency | `db_of_<capability>_<env>` |
+| Open Finance (`of`) | `Consent`, account and transaction read models, payment intent, idempotency, `MotorPolicy` (read model), `MotorInsuranceQuote`, `FxQuote`, `FxDeal` | `db_of_<capability>_<env>` |
+| Core banking (`acc`) | `Account`, `LedgerPosting` | `db_acc_accounts_ledger_<env>`, schema `sc_acc_accounts_ledger` |
+| Islamic finance (`isf`) | `FinancingContract` (murabaha; ijarah, musharakah, salam, istisna and qard hassan as product types) | `db_isf_financing_<env>`, schema `sc_isf_financing` |
 
 Rules that never bend: one owner per data set; no service reads another service's tables; cross-context data moves by OpenAPI call or event. `shared-kernel` is code only (value objects, `AggregateRoot`, `DomainEvent`), never shared persistence and never business rules.
 
@@ -72,14 +78,19 @@ Typical cross-context flows:
 - **Repayment:** payments (settled) → loan (allocate to installments; `LoanFullyPaid` when cleared) → customer (release credit).
 - **Open-finance payment:** consent (authorized) → payments (initiation-settlement) → payee verification before execution.
 
-## 4. Still in the monolith with no target repo
+## 4. Monolith modules and their homes (ADR-030)
 
-These monorepo modules have no fintechbankx repository yet. Proposing a home for one is a new-repository decision (Architecture Board, ADR, naming standard):
-- `amanahfi-platform/*` (Islamic finance: onboarding, accounts, payments, murabaha, compliance, api-gateway, event-streaming; its own shared kernel)
-- `masrufi-framework`
-- `integration-context/kafka-connect-open-finance-smt`
-- `common/*`, `shared-infrastructure` (code shared by contexts; split into per-service copies or a published library, never a shared runtime)
-- `bank-wide-services`, `bankwide` (README placeholders for core-banking capabilities such as accounts, ledger and products)
+The nine capabilities that had no repository now have a home. Analytics is retired, not moved.
+- `amanahfi-platform/*`: financing core goes to `neo-fintechbankx-islamicfinance-financing-service`; onboarding to customer-profile-kyc; accounts to the accounts ledger; payments to payments initiation-settlement; risk to risk-decisioning; compliance to compliance-evidence (Sharia rules as a rule set). Its api-gateway, event-streaming and shared kernel are retired.
+- `masrufi-framework`: product types of the Islamic finance service. The extension of the credit system is retired.
+- Accounts ledger (amanahfi accounts, bank-wide intent): `neo-fintechbankx-corebanking-accounts-ledger-service`.
+- Analytics: retired. Risk analytics becomes a read model in risk-decisioning; consent analytics and masking become a read model in consent-authorization.
+- `corporatetreasury` goes to business-financial-data-service. `dynamiconboarding` goes to the accounts ledger (KYC through customer, consent through consent). `insurancedata` and `insurancequotes` go to `neo-fintechbankx-openfinance-insurance-data-quotes`. `fxservices` goes to `neo-fintechbankx-openfinance-fx-quotes-service` (wave 5, after the ledger).
+
+Still without a home (not among the nine capabilities):
+- `integration-context/kafka-connect-open-finance-smt`: no decision yet.
+- `common/*`, `shared-infrastructure`: code shared by contexts; split into per-service copies or a published library, never a shared runtime.
+- `bank-wide-services`, `bankwide`: README placeholders. Their accounts and ledger intent is the accounts ledger; the rest is unassigned.
 
 A proposed new runtime repo follows `fintechbankx-<domain>-<capability>-service`, gets one owning squad, a context code, a manifest row and a wave.
 
