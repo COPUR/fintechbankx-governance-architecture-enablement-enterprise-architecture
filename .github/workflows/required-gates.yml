@@ -122,13 +122,12 @@ jobs:
       - name: Install gitleaks
         shell: bash
         run: |
+          set -euo pipefail
           tmpdir="$(mktemp -d)"
-          # Pick the asset by architecture and check it against the release's sha256 before extracting.
+          # Pick the asset by architecture (the self-hosted runner is arm64) and check its sha256 before extracting.
           case "$(uname -m)" in
-            x86_64)
-              gitleaks_arch=x64; gitleaks_sha=9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c ;;
-            aarch64|arm64)
-              gitleaks_arch=arm64; gitleaks_sha=5f2edbe1f49f7b920f9e06e90759947d3c5dfc16f752fb93aaafc17e9d14cf07 ;;
+            x86_64) gitleaks_arch=x64; gitleaks_sha=9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c ;;
+            aarch64|arm64) gitleaks_arch=arm64; gitleaks_sha=5f2edbe1f49f7b920f9e06e90759947d3c5dfc16f752fb93aaafc17e9d14cf07 ;;
             *) echo "unsupported runner architecture $(uname -m)"; exit 1 ;;
           esac
           curl -sSfL -o "$tmpdir/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_${gitleaks_arch}.tar.gz"
