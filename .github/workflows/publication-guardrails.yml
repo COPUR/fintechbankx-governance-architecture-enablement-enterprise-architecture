@@ -5,6 +5,9 @@ on:
   push:
     branches: ["main", "dev", "staging"]
 
+permissions:
+  contents: read
+
 jobs:
   local-path-leak-check:
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
@@ -101,6 +104,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Self-hosted runners (vars.CI_RUNNER) do not ship Node.js the way hosted ones do.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Validate README local links
         run: |
           set -euo pipefail
