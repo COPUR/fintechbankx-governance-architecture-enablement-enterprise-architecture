@@ -388,7 +388,7 @@ jobs:
       postgres:
         image: postgres:15
         env:
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_PASSWORD: <test-db-password>
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
