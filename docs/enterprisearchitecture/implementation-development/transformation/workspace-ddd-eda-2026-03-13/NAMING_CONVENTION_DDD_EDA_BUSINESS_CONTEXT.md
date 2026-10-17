@@ -33,6 +33,7 @@ For the broader repository strategy and squad ownership model, see:
 | Risk | `rsk` |
 | Compliance | `cmp` |
 | Core Banking | `acc` |
+| Islamic Finance | `isf` |
 | Identity Platform | `idn` |
 | Mesh Security Platform | `msh` |
 | Event Platform | `evt` |
