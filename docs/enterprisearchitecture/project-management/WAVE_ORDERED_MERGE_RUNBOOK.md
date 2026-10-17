@@ -101,13 +101,13 @@ for repo in \
   fintechbankx-riskcompliance-compliance-evidence-core \
   fintechbankx-riskcompliance-risk-decisioning-core
 do
-  if [ -d "/Users/alicopur/Documents/GitHub/fintechbankx-wave0-platform/$repo/.git" ]; then p="/Users/alicopur/Documents/GitHub/fintechbankx-wave0-platform/$repo";
-  elif [ -d "/Users/alicopur/Documents/GitHub/fintechbankx-wave2-ref/$repo/.git" ]; then p="/Users/alicopur/Documents/GitHub/fintechbankx-wave2-ref/$repo";
-  elif [ -d "/Users/alicopur/Documents/GitHub/fintechbankx-wave3/$repo/.git" ]; then p="/Users/alicopur/Documents/GitHub/fintechbankx-wave3/$repo";
-  elif [ -d "/Users/alicopur/Documents/GitHub/fintechbankx-wave4/$repo/.git" ]; then p="/Users/alicopur/Documents/GitHub/fintechbankx-wave4/$repo";
-  elif [ -d "/Users/alicopur/Documents/GitHub/fintechbankx-wave4-catalogs/$repo/.git" ]; then p="/Users/alicopur/Documents/GitHub/fintechbankx-wave4-catalogs/$repo";
-  elif [ -d "/Users/alicopur/Documents/GitHub/fintechbankx-phase5/$repo/.git" ]; then p="/Users/alicopur/Documents/GitHub/fintechbankx-phase5/$repo";
-  elif [ -d "/Users/alicopur/Documents/GitHub/repo-work/$repo/.git" ]; then p="/Users/alicopur/Documents/GitHub/repo-work/$repo";
+  if [ -d "${FBX_WORKSPACE:-$HOME/src}/fintechbankx-wave0-platform/$repo/.git" ]; then p="${FBX_WORKSPACE:-$HOME/src}/fintechbankx-wave0-platform/$repo";
+  elif [ -d "${FBX_WORKSPACE:-$HOME/src}/fintechbankx-wave2-ref/$repo/.git" ]; then p="${FBX_WORKSPACE:-$HOME/src}/fintechbankx-wave2-ref/$repo";
+  elif [ -d "${FBX_WORKSPACE:-$HOME/src}/fintechbankx-wave3/$repo/.git" ]; then p="${FBX_WORKSPACE:-$HOME/src}/fintechbankx-wave3/$repo";
+  elif [ -d "${FBX_WORKSPACE:-$HOME/src}/fintechbankx-wave4/$repo/.git" ]; then p="${FBX_WORKSPACE:-$HOME/src}/fintechbankx-wave4/$repo";
+  elif [ -d "${FBX_WORKSPACE:-$HOME/src}/fintechbankx-wave4-catalogs/$repo/.git" ]; then p="${FBX_WORKSPACE:-$HOME/src}/fintechbankx-wave4-catalogs/$repo";
+  elif [ -d "${FBX_WORKSPACE:-$HOME/src}/fintechbankx-phase5/$repo/.git" ]; then p="${FBX_WORKSPACE:-$HOME/src}/fintechbankx-phase5/$repo";
+  elif [ -d "${FBX_WORKSPACE:-$HOME/src}/repo-work/$repo/.git" ]; then p="${FBX_WORKSPACE:-$HOME/src}/repo-work/$repo";
   else echo "MISSING_LOCAL $repo"; continue; fi
   git -C "$p" fetch origin --tags
   git -C "$p" checkout main

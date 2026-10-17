@@ -1,6 +1,6 @@
 # Claude Code skills and agents for FinTechBankX
 
-Project skills and role agents for the decomposition of `enterprise-loan-management-system` into DDD hexagonal services across the `COPUR/fintechbankx-*` repositories. They are grounded in this repository's strategy and naming documents and in what the service repositories actually contain, including the gaps.
+Project skills, role agents and a domain guard hook for the decomposition of `enterprise-loan-management-system` into DDD hexagonal services across the `COPUR/fintechbankx-*` repositories. They are grounded in this repository's strategy and naming documents and in what the service repositories actually contain, including the gaps.
 
 Claude Code loads them automatically in sessions opened in this repository. To use them in another repository, install them there (see below).
 
@@ -14,6 +14,27 @@ Claude Code loads them automatically in sessions opened in this repository. To u
 | [`fbx-monolith-extraction`](skills/fbx-monolith-extraction/SKILL.md) | Moving a slice out of the monolith, making a split repo build standalone, writing a RUNBOOK-EXTRACT runbook |
 | [`fbx-change-governance`](skills/fbx-change-governance/SKILL.md) | Starting work in any fintechbankx repo: rules, ownership, required CI gates, publication guardrails, ADR triggers |
 | [`fbx-evidence-and-recovery`](skills/fbx-evidence-and-recovery/SKILL.md) | Judging whether a claim is proven, reviewing tests, recovering from a wrong change or decision |
+
+### Context modes
+
+One skill per bounded context. Each holds only that context's repos, packages, aggregates, ports, events, contracts and known drift, so a session working in the loan context loads the loan rules and not the payment, consent or Islamic-finance ones. Claude loads the matching skill when the work names that context's repo or package; you can also call one directly, for example `/fbx-context-lending`.
+
+| Skill | Context |
+|---|---|
+| [`fbx-context-lending`](skills/fbx-context-lending/SKILL.md) | `ln`: loan lifecycle, schedules, repayment allocation, `evt.ln.loan.v1` |
+| [`fbx-context-payments`](skills/fbx-context-payments/SKILL.md) | `pay`: initiation and settlement, mandates, bulk files, request-to-pay |
+| [`fbx-context-customer`](skills/fbx-context-customer/SKILL.md) | `cus`: profile, KYC status, credit limit and reservations |
+| [`fbx-context-risk`](skills/fbx-context-risk/SKILL.md) | `rsk`: risk assessment and decision rules |
+| [`fbx-context-compliance`](skills/fbx-context-compliance/SKILL.md) | `cmp`: screening, audit and liability evidence |
+| [`fbx-context-openfinance`](skills/fbx-context-openfinance/SKILL.md) | `of`: consent, account and corporate data, payee, metadata, open data |
+
+## Hooks
+
+| Hook | Event | What it does |
+|---|---|---|
+| [`fbx_domain_guard.py`](hooks/README.md) | `PreToolUse` on `Write`, `Edit`, `MultiEdit` | Denies a change that adds Spring, JPA/Hibernate, Jackson, Kafka, Mongo or Lombok-logging imports or annotations to a domain package, and tells the model where the code belongs |
+
+The hook is installed with the skills and agents but is off until the `hooks` block of [`hooks/settings.snippet.json`](hooks/settings.snippet.json) is merged into the repository's `.claude/settings.json`; see [`hooks/README.md`](hooks/README.md). The Money rule is an ArchUnit proposal, not a hook: [`MONEY_ARCHUNIT_RULE_PROPOSAL.md`](../docs/architecture/MONEY_ARCHUNIT_RULE_PROPOSAL.md).
 
 ## Role agents
 
@@ -34,7 +55,7 @@ If the `book-skills` plugin is installed, each agent also names the book skills 
 ## Install into another repository
 
 ```bash
-scripts/claude/install-claude-assets.sh --project <path-to-repo>   # writes <repo>/.claude/skills/fbx-* and .claude/agents/*
+scripts/claude/install-claude-assets.sh --project <path-to-repo>   # writes <repo>/.claude/skills/fbx-*, .claude/agents/* and .claude/hooks/*
 scripts/claude/install-claude-assets.sh --user                     # writes the user-level Claude directory instead
 scripts/claude/install-claude-assets.sh --project <path-to-repo> --uninstall
 ```
