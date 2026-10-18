@@ -21,6 +21,13 @@ This matrix formalizes **service‑level data ownership** prior to extraction. E
 | Islamic Finance Financing Service (`isf`) | `db_isf_financing_<env>` (schema `sc_isf_financing`) | FinancingContract | API + events only |
 | Open Finance Insurance Data and Quotes Service (`of`) | `db_of_insurance_data_quotes_<env>` | MotorPolicy (read model), MotorInsuranceQuote | API + events only |
 | Open Finance FX Quotes Service (`of`, wave 5) | `db_of_fx_quotes_<env>` | FxQuote, FxDeal | API + events only |
+| Payment Scheme Gateways (`psg`, one per rail family: `psg-ae`, `psg-tr`, `psg-swift`, `psg-cbdc`) | `db_psg_<family>_<env>` per gateway | SchemeInstruction, SchemeReturn, CutOffCalendar (`psg-ae`, `psg-tr`, `psg-swift`); LedgerTransfer (`psg-cbdc`) | API + events only; the rail's protocol stays inside its own gateway |
+| Liquidity Position Service (`liq`) | `db_liq_liquidity_position_<env>` (schema `sc_liq_liquidity_position`) | LiquidityPosition, Prefunding, NostroAccount | API + events only |
+| Digital Currency Wallet Service (`dcw`) | `db_dcw_wallet_<env>` (schema `sc_dcw_wallet`), one instance per jurisdiction | Wallet, ConversionOrder, CbdcTransfer, HoldingLimitPolicy | API + events only; the central-bank platform is the system of record |
+| Process Orchestration (`bpo`) | None of its own: Camunda holds process state and history, one cluster per jurisdiction (ADR-039) | Process instance (not a domain aggregate) | Contracts only: `bpo-process-api` and `evt.bpo.process`; domain services never read Camunda |
+| Engagement Notifications Service (`ntf`) | `db_ntf_notifications_<env>` | NotificationRequest | API + events only; channel preference stays in `cus` |
+| Regulatory Reporting Service (`reg`) | `db_reg_reporting_<env>` | RegulatoryReport, ReportSubmission | API + events only; reads other contexts through events and evidence APIs |
+| Engagement Rewards Service (`rwd`) | `db_rwd_engagement_rewards_<env>` | Campaign, RewardGrant | API + events only; money moves through `acc` journal entries and holds |
 
 ## Notes
 - Shared libraries (`shared-kernel`, `common-domain`) must remain **code‑level only** and must not imply shared persistence.
