@@ -12,7 +12,7 @@ Start repository transformation without changing existing runtime modules.
 
 ## Phase 1 - Next executable steps
 
-1. Create remote repositories using `repository-bootstrap-manifest.csv`.
+1. Create remote repositories using `repository-bootstrap-manifest.csv`, only for rows whose ADR is accepted and whose squad is approved. Rows of the phase-next contexts (`psg`, `liq`, `dcw`, `bpo`, `ntf`, `reg`, `rwd`) are planned: their ADRs are Proposed (ADR-043 to ADR-051) or not yet written (`liq`, `ntf`, `reg`). Do not create them before the owner approves.
 2. Apply standard branch model for new repos:
    - `main`
    - `dev`

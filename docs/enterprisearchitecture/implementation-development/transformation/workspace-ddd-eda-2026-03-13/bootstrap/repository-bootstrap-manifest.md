@@ -44,9 +44,22 @@ This manifest starts transformation by defining target repositories with aligned
 | neo-fintechbankx-islamicfinance-financing-service | Islamic Finance | Lending and Money Movement Tribe | svc-isf-financing | app.isf.financing | db_isf_financing_prod | evt.isf.financing | Loan Lifecycle Squad | 5 |
 | neo-fintechbankx-openfinance-insurance-data-quotes | Open Finance | Open Finance Tribe | svc-of-insurance-data-quotes | app.of.insurance-data-quotes | db_of_insurance_data_quotes_prod | evt.of.insurance | Retail Financial Data Squad | 2 |
 | neo-fintechbankx-openfinance-fx-quotes-service | Open Finance | Open Finance Tribe | svc-of-fx-quotes | app.of.fx-quotes | db_of_fx_quotes_prod | evt.of.fx | Corporate Financial Data Squad | 5 |
+| neo-fintechbankx-paymentschemes-ae-domestic-gateway-service | Payment Schemes | Lending and Money Movement Tribe | svc-psg-ae | app.psg.ae | db_psg_ae_prod | evt.psg.ae-instruction | Payment Schemes Squad | 6 |
+| neo-fintechbankx-paymentschemes-swift-crossborder-gateway-service | Payment Schemes | Lending and Money Movement Tribe | svc-psg-swift | app.psg.swift | db_psg_swift_prod | evt.psg.swift-instruction | Payment Schemes Squad | 6 |
+| neo-fintechbankx-paymentschemes-tr-fast-bkm-gateway-service | Payment Schemes | Lending and Money Movement Tribe | svc-psg-tr | app.psg.tr | db_psg_tr_prod | evt.psg.tr-instruction | Payment Schemes Squad | 6 |
+| neo-fintechbankx-paymentschemes-cbdc-gateway-service | Payment Schemes | Lending and Money Movement Tribe | svc-psg-cbdc | app.psg.cbdc | db_psg_cbdc_prod | evt.psg.cbdc-instruction | Payment Schemes Squad | 6 |
+| neo-fintechbankx-treasury-liquidity-position-service | Liquidity | Lending and Money Movement Tribe | svc-liq-liquidity-position | app.liq.liquidity-position | db_liq_liquidity_position_prod | evt.liq.position | Payment Orchestration Squad | 5 |
+| neo-fintechbankx-digitalcurrency-wallet-service | Digital Currency | Lending and Money Movement Tribe | svc-dcw-wallet | app.dcw.wallet | db_dcw_wallet_prod | evt.dcw.wallet | Payment Schemes Squad | 6 |
+| neo-fintechbankx-bpo-process-orchestration | Process Orchestration | Platform and Reliability Tribe | svc-bpo-process | app.bpo.process-orchestration | db_bpo_event_bridge_prod | evt.bpo.process | Process Platform Squad | 5 |
+| neo-fintechbankx-engagement-notifications-service | Notifications | Platform and Reliability Tribe | svc-ntf-notifications | app.ntf.notifications | db_ntf_notifications_prod | evt.ntf.notification | Engagement Squad | 6 |
+| neo-fintechbankx-regulatory-reporting-service | Regulatory Reporting | Lending and Money Movement Tribe | svc-reg-reporting | app.reg.reporting | db_reg_reporting_prod | evt.reg.report | Risk and Compliance Decisioning Squad | 6 |
+| neo-fintechbankx-engagement-rewards-service | Engagement Rewards | Platform and Reliability Tribe | svc-rwd-engagement-rewards | app.rwd.engagement-rewards | db_rwd_engagement_rewards_prod | evt.rwd.campaign | Engagement Squad | 6 |
 
 ## Notes
 
 1. `N/A` DB entries indicate stateless or file/config-driven repositories.
 2. `_prod` suffix is environment-specific and must be replaced per environment.
 3. Each repo must include a `README` ownership block and `CODEOWNERS` with squad and tribe mapping.
+4. Rows for the phase-next contexts (`psg`, `liq`, `dcw`, `bpo`, `ntf`, `reg`, `rwd`) are planned. Their ADRs are Proposed (ADR-043 to ADR-051) or not yet written (`liq`, `ntf`, `reg`). Do not create their repositories before the owner approves the ADR.
+5. `liq` uses the Payment Orchestration Squad, as the ledger row does, until F5-K2 (owner of the ledger and liquidity) is decided.
+6. The gateway service ids are family-level (`svc-psg-<family>`), one per rail family (ADR-043). The cbdc repository name does not name a rail design.

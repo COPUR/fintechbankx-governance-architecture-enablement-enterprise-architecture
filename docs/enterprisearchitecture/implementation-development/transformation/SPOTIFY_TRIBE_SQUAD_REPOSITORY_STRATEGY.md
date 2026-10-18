@@ -117,10 +117,11 @@ Example:
 | Squad | Primary Repo(s) | Scope | Primary Responsibility |
 | --- | --- | --- | --- |
 | Loan Lifecycle Squad | `fintechbankx-lending-loan-lifecycle-service` | Loan origination and servicing | Loan lifecycle, schedules, and servicing rules |
-| Payment Orchestration Squad | `fintechbankx-payments-initiation-settlement-service` | Payment initiation and settlement | Payment orchestration, execution, and settlement |
+| Payment Orchestration Squad | `fintechbankx-payments-initiation-settlement-service`, `neo-fintechbankx-treasury-liquidity-position-service` (proposed; also owns the ledger row in the manifest) | Payment initiation and settlement; liquidity position | Payment orchestration, execution, settlement, and the liquidity position |
 | Recurring and Bulk Payments Squad | `fintechbankx-payments-recurring-mandates-service`, `fintechbankx-payments-bulk-orchestration-service`, `fintechbankx-payments-request-to-pay-service` | Mandates, bulk, and RtP | Recurring, file/bulk, and request-to-pay flows |
 | Customer and KYC Squad | `fintechbankx-customer-profile-kyc-service` | Customer profile and onboarding | Customer profile, KYC, and identity intake |
-| Risk and Compliance Decisioning Squad | `fintechbankx-risk-decisioning-service`, `fintechbankx-compliance-evidence-service` | Risk and compliance evidence | Decisioning, audit evidence, and control records |
+| Risk and Compliance Decisioning Squad | `fintechbankx-risk-decisioning-service`, `fintechbankx-compliance-evidence-service`, `neo-fintechbankx-regulatory-reporting-service` (proposed) | Risk, compliance evidence, and regulatory reporting | Decisioning, audit evidence, control records, and regulatory reports |
+| Payment Schemes Squad (proposed) | `neo-fintechbankx-paymentschemes-ae-domestic-gateway-service`, `neo-fintechbankx-paymentschemes-tr-fast-bkm-gateway-service`, `neo-fintechbankx-paymentschemes-swift-crossborder-gateway-service`, `neo-fintechbankx-paymentschemes-cbdc-gateway-service`, `neo-fintechbankx-digitalcurrency-wallet-service` | Rail gateways and the CBDC wallet | Scheme certification, participant codes, and rail-level SLAs; repositories open with their waves |
 
 ### Platform and Reliability Tribe
 
@@ -132,6 +133,8 @@ Example:
 | DevSecOps Enablement Squad | `fintechbankx-platform-delivery-templates` | Delivery templates | CI/CD templates, quality gates, and guardrails |
 | Observability and SRE Squad | `fintechbankx-platform-observability-sre` | Observability baseline | Telemetry, SLOs, and incident response assets |
 | Infrastructure and Data Platform Squad | `fintechbankx-platform-terraform-modules` | Infrastructure modules | Terraform module standards and reusable IaC |
+| Process Platform Squad (proposed) | `neo-fintechbankx-bpo-process-orchestration` | Camunda cluster and orchestration runtime | Camunda operation, `bpo` services, BPMN lint and deployment; each flow's models are owned by that flow's squad |
+| Engagement Squad (proposed) | `neo-fintechbankx-engagement-notifications-service`, `neo-fintechbankx-engagement-rewards-service` | Notifications and rewards | Channel delivery and reward rules; reward money stays in the ledger |
 
 ### Governance and Contract Control
 
