@@ -4,7 +4,7 @@
 [![Security](https://img.shields.io/badge/security-zero--trust-green)](docs/architecture/overview/SECURE_MICROSERVICES_ARCHITECTURE.md)
 [![Architecture](https://img.shields.io/badge/architecture-microservices-blue)](docs/architecture/overview/ARCHITECTURE_CATALOGUE.md)
 [![OAuth 2.1](https://img.shields.io/badge/OAuth-2.1-blue)](docs/architecture/overview/SECURE_MICROSERVICES_ARCHITECTURE.md)
-[![Istio](https://img.shields.io/badge/service--mesh-Istio-blue)](docs/architecture/adr/ADR-005-istio-service-mesh.md)
+[![Istio](https://img.shields.io/badge/service--mesh-Istio-blue)](../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/adr/ADR-005-istio-service-mesh.md)
 [![Java](https://img.shields.io/badge/Java-23.0.2-orange)](https://openjdk.org/projects/jdk/23/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.6-green)](https://spring.io/projects/spring-boot)
 [![Compliance](https://img.shields.io/badge/compliance-FAPI%20|%20PCI%20DSS%20|%20GDPR-yellow)](docs/compliance)
@@ -26,31 +26,31 @@ This platform transcends traditional banking systems by implementing a **secure-
 
 ## Architecture Overview
 
-![Enhanced Enterprise Banking Security Architecture](docs/images/security/system-architecture-overview.svg)
+![Enhanced Enterprise Banking Security Architecture](docs/puml/system-overview/images/system-architecture-overview.svg)
 
 ### System Architecture Diagrams
 
 #### Core System Architecture
 | Diagram | Description | Source |
 |---------|-------------|--------|
-| **[System Architecture Overview](docs/images/security/system-architecture-overview.svg)** | Complete system architecture with all components | [PlantUML Source](docs/puml/system-overview/system-architecture-overview.puml) |
-| **[Bounded Context Map](docs/images/security/bounded-context-map.svg)** | Domain-driven design context relationships | [PlantUML Source](docs/puml/system-overview/bounded-context-map.puml) |
-| **[Technology Stack](docs/images/security/technology-stack-diagram.svg)** | Complete technology stack and dependencies | [PlantUML Source](docs/puml/system-overview/technology-stack-diagram.puml) |
-| **[Deployment Architecture](docs/images/security/deployment-architecture.svg)** | Multi-environment deployment topology | [PlantUML Source](docs/puml/system-overview/deployment-architecture.puml) |
+| **[System Architecture Overview](docs/puml/system-overview/images/system-architecture-overview.svg)** | Complete system architecture with all components | [PlantUML Source](docs/puml/system-overview/system-architecture-overview.puml) |
+| **[Bounded Context Map](docs/puml/system-overview/images/bounded-context-map.svg)** | Domain-driven design context relationships | [PlantUML Source](docs/puml/system-overview/bounded-context-map.puml) |
+| **[Technology Stack](docs/puml/system-overview/images/technology-stack-diagram.svg)** | Complete technology stack and dependencies | [PlantUML Source](docs/puml/system-overview/technology-stack-diagram.puml) |
+| **[Deployment Architecture](docs/puml/system-overview/images/deployment-architecture.svg)** | Multi-environment deployment topology | [PlantUML Source](docs/puml/system-overview/deployment-architecture.puml) |
 
 #### Security & Compliance Architecture (PCI-DSS v4.0)
 | Diagram | Description | Source |
 |---------|-------------|--------|
-| **[PCI-DSS v4.0 Compliance Architecture](docs/images/security/pci-dss-v4-compliance-architecture.svg)** | Multi-layer PCI-DSS v4.0 compliance framework | [PlantUML Source](docs/puml/security/pci-dss-v4-compliance-architecture.puml) |
-| **[Service-Level Security](docs/images/security/service-level-security.svg)** | Zero-trust service architecture with FAPI 2.0 | [PlantUML Source](docs/puml/security/service-level-security.puml) |
-| **[Data Protection Layers](docs/images/security/data-protection-layers.svg)** | Comprehensive data protection (PCI-DSS + GDPR) | [PlantUML Source](docs/puml/security/data-protection-layers.puml) |
-| **[Implementation Security Controls](docs/images/security/implementation-security-controls.svg)** | Code-to-runtime security implementation | [PlantUML Source](docs/puml/security/implementation-security-controls.puml) |
+| **[PCI-DSS v4.0 Compliance Architecture](docs/puml/security/docs/images/security/pci-dss-v4-compliance-architecture.svg)** | Multi-layer PCI-DSS v4.0 compliance framework | [PlantUML Source](docs/puml/security/pci-dss-v4-compliance-architecture.puml) |
+| **[Service-Level Security](docs/puml/security/docs/images/security/service-level-security.svg)** | Zero-trust service architecture with FAPI 2.0 | [PlantUML Source](docs/puml/security/service-level-security.puml) |
+| **[Data Protection Layers](docs/puml/security/docs/images/security/data-protection-layers.svg)** | Comprehensive data protection (PCI-DSS + GDPR) | [PlantUML Source](docs/puml/security/data-protection-layers.puml) |
+| **[Implementation Security Controls](docs/puml/security/docs/images/security/implementation-security-controls.svg)** | Code-to-runtime security implementation | [PlantUML Source](docs/puml/security/implementation-security-controls.puml) |
 
 #### Bounded Context Architecture
 | Diagram | Description | Source |
 |---------|-------------|--------|
-| **[Loan Context Architecture](docs/images/loan-context-architecture.svg)** | Hexagonal architecture for loan domain | [PlantUML Source](docs/puml/bounded-contexts/loan-context-architecture.puml) |
-| **[Payment Context Architecture](docs/images/payment-context-architecture.svg)** | Real-time payment processing with fraud detection | [PlantUML Source](docs/puml/bounded-contexts/payment-context-architecture.puml) |
+| **Loan Context Architecture** (`docs/images/loan-context-architecture.svg` — source monorepo) | Hexagonal architecture for loan domain | `docs/puml/bounded-contexts/loan-context-architecture.puml` (source monorepo) |
+| **Payment Context Architecture** (`docs/images/payment-context-architecture.svg` — source monorepo) | Real-time payment processing with fraud detection | `docs/puml/bounded-contexts/payment-context-architecture.puml` (source monorepo) |
 
 #### Transformation As-Is / To-Be and Capability Views
 | Diagram / Artifact | Description | Source |
@@ -62,8 +62,8 @@ This platform transcends traditional banking systems by implementing a **secure-
 | **[Enterprise Capability Map](docs/puml/service-mesh/enterprise-capability-map.svg)** | Capability landscape and maturity direction | [PlantUML Source](docs/puml/service-mesh/enterprise-capability-map.puml) |
 | **[Service Mesh Transformation Plan](docs/puml/service-mesh/plan.md)** | Implementation phases, sequencing, and delivery controls | [Roadmap](docs/puml/service-mesh/refactor.md) |
 | **[Keycloak AAA Blueprint](docs/puml/service-mesh/keycloak-aaa-blueprint.md)** | Distributed AAA architecture with LDAP and DPoP support | [Implementation Plan](docs/puml/service-mesh/implementation-plan-industrial-standards-tdd-data-examples.md) |
-| **[Organizational Big Picture Doc](docs/architecture/ORGANIZATIONAL_BIG_PICTURE_AS_IS_TO_BE.md)** | Executive-level as-is/to-be architecture narrative | [Capability Map Doc](docs/architecture/ENTERPRISE_CAPABILITY_MAP.md) |
-| **[Repository Clean Coding Review](docs/architecture/REPOSITORY_CLEAN_CODING_REVIEW.md)** | Repository structure assessment and cleanup roadmap | [General Backlog](docs/GENERAL_BACKLOG.md) |
+| **Organizational Big Picture Doc** (`docs/architecture/ORGANIZATIONAL_BIG_PICTURE_AS_IS_TO_BE.md` — source monorepo) | Executive-level as-is/to-be architecture narrative | [Capability Map Doc](docs/puml/service-mesh/enterprise-capability-map.svg) |
+| **Repository Clean Coding Review** (`docs/architecture/REPOSITORY_CLEAN_CODING_REVIEW.md` — source monorepo) | Repository structure assessment and cleanup roadmap | [General Backlog](../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/GENERAL_BACKLOG.md) |
 
 ## 🔒 PCI-DSS v4.0 Security Architecture
 
@@ -194,20 +194,20 @@ Infrastructure, deployment, and CI/CD assets have been removed or redacted to ke
 | Document | Description | Category |
 |----------|-------------|----------|
 | **[Architecture Catalogue](docs/architecture/overview/ARCHITECTURE_CATALOGUE.md)** | **Complete system architecture overview** | **Primary** |
-| **[Diagram Reference Index](docs/architecture/DIAGRAM_REFERENCE_INDEX.md)** | **Complete diagram and PlantUML reference** | **Primary** |
-| **[Organizational As-Is / To-Be](docs/architecture/ORGANIZATIONAL_BIG_PICTURE_AS_IS_TO_BE.md)** | **Operating model transformation and governance target state** | **Primary** |
-| **[Enterprise Capability Map](docs/architecture/ENTERPRISE_CAPABILITY_MAP.md)** | **Capability model, maturity targets, and ownership mapping** | **Primary** |
-| **[Repository Clean Coding Review](docs/architecture/REPOSITORY_CLEAN_CODING_REVIEW.md)** | **Repository structure audit and reorganization roadmap** | **Primary** |
-| **[Repository Structure Policy](docs/architecture/REPOSITORY_STRUCTURE_POLICY.md)** | **Mandatory repository structure and change-control policy** | **Primary** |
-| **[Module Ownership Map](docs/architecture/MODULE_OWNERSHIP_MAP.md)** | **Ownership matrix for contexts, platforms, and governance paths** | **Primary** |
-| **[Wave B Legacy Root Rationalization](docs/architecture/WAVE_B_LEGACY_ROOT_RATIONALIZATION_PLAN.md)** | **Deprecation and migration plan for duplicate/legacy roots** | **Primary** |
-| **[General Backlog](docs/GENERAL_BACKLOG.md)** | **Cross-stream backlog aligned to architecture transformation** | **Primary** |
+| **Diagram Reference Index** (`docs/architecture/DIAGRAM_REFERENCE_INDEX.md` — source monorepo) | **Complete diagram and PlantUML reference** | **Primary** |
+| **Organizational As-Is / To-Be** (`docs/architecture/ORGANIZATIONAL_BIG_PICTURE_AS_IS_TO_BE.md` — source monorepo) | **Operating model transformation and governance target state** | **Primary** |
+| **[Enterprise Capability Map](docs/puml/service-mesh/enterprise-capability-map.svg)** | **Capability model, maturity targets, and ownership mapping** | **Primary** |
+| **Repository Clean Coding Review** (`docs/architecture/REPOSITORY_CLEAN_CODING_REVIEW.md` — source monorepo) | **Repository structure audit and reorganization roadmap** | **Primary** |
+| **Repository Structure Policy** (`docs/architecture/REPOSITORY_STRUCTURE_POLICY.md` — source monorepo) | **Mandatory repository structure and change-control policy** | **Primary** |
+| **Module Ownership Map** (`docs/architecture/MODULE_OWNERSHIP_MAP.md` — source monorepo) | **Ownership matrix for contexts, platforms, and governance paths** | **Primary** |
+| **Wave B Legacy Root Rationalization** (`docs/architecture/WAVE_B_LEGACY_ROOT_RATIONALIZATION_PLAN.md` — source monorepo) | **Deprecation and migration plan for duplicate/legacy roots** | **Primary** |
+| **[General Backlog](../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/GENERAL_BACKLOG.md)** | **Cross-stream backlog aligned to architecture transformation** | **Primary** |
 | [Secure Microservices Architecture](docs/architecture/overview/SECURE_MICROSERVICES_ARCHITECTURE.md) | Zero-trust security implementation | Architecture |
-| [ADR-004: OAuth 2.1](docs/architecture/adr/ADR-004-oauth21-authentication.md) | Authentication architecture decisions | Decisions |
-| [ADR-005: Istio Service Mesh](docs/architecture/adr/ADR-005-istio-service-mesh.md) | Service mesh implementation | Decisions |
-| [ADR-006: Zero-Trust Security](docs/architecture/adr/ADR-006-zero-trust-security.md) | Security architecture decisions | Decisions |
-| **[ADR-010: Active-Active Architecture](docs/architecture/decisions/ADR-010-active-active-architecture.md)** | **Multi-region 99.999% availability** | **Enterprise** |
-| **[ADR-011: Multi-Entity Banking](docs/architecture/decisions/ADR-011-multi-entity-banking-architecture.md)** | **Multi-jurisdictional compliance** | **Enterprise** |
+| [ADR-004: OAuth 2.1](../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/adr/ADR-004-oauth21-authentication.md) | Authentication architecture decisions | Decisions |
+| [ADR-005: Istio Service Mesh](../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/adr/ADR-005-istio-service-mesh.md) | Service mesh implementation | Decisions |
+| [ADR-006: Zero-Trust Security](../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/adr/ADR-006-zero-trust-security.md) | Security architecture decisions | Decisions |
+| **[ADR-010: Active-Active Architecture](../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/decisions/ADR-010-active-active-architecture.md)** | **Multi-region 99.999% availability** | **Enterprise** |
+| **[ADR-011: Multi-Entity Banking](../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/decisions/ADR-011-multi-entity-banking-architecture.md)** | **Multi-jurisdictional compliance** | **Enterprise** |
 
 ### Deployment & Operations
 
@@ -218,15 +218,15 @@ Deployment and infrastructure guides are intentionally omitted from this public-
 | Document | Description | Category |
 |----------|-------------|----------|
 | [Security Architecture](docs/architecture/overview/SECURE_MICROSERVICES_ARCHITECTURE.md) | Comprehensive security implementation | Security |
-| [OAuth 2.1 Integration](docs/OAuth2.1-Architecture-Guide.md) | Authentication and authorization guide | Security |
-| [FAPI Compliance](docs/enterprisearchitecture/compliance-security/FAPI2_DPOP_ANALYSIS.md) | Financial-grade API compliance | Compliance |
-| [Enterprise Anonymity & Security Standard](docs/enterprisearchitecture/compliance-security/ENTERPRISE_ANONYMITY_SECURITY_STANDARD.md) | Product-grade secrecy, anonymity, and CI enforcement baseline | Compliance |
+| OAuth 2.1 Integration (`docs/OAuth2.1-Architecture-Guide.md` — source monorepo) | Authentication and authorization guide | Security |
+| [FAPI Compliance](../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/compliance-security/FAPI2_DPOP_ANALYSIS.md) | Financial-grade API compliance | Compliance |
+| [Enterprise Anonymity & Security Standard](../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/compliance-security/ENTERPRISE_ANONYMITY_SECURITY_STANDARD.md) | Product-grade secrecy, anonymity, and CI enforcement baseline | Compliance |
 
 ### Testing & Quality
 
 | Document | Description | Category |
 |----------|-------------|----------|
-| [SIT Integration Report](docs/SIT_INTEGRATION_TEST_REPORT.md) | End-to-end integration testing validation | Testing |
+| SIT Integration Report (`docs/SIT_INTEGRATION_TEST_REPORT.md` — source monorepo) | End-to-end integration testing validation | Testing |
 | [Comprehensive Testing Guide](docs/enterprisearchitecture/implementation-development/README-TESTING.md) | Functional and integration testing strategy | Testing |
 | [TDD Implementation Guide](docs/enterprisearchitecture/implementation-development/TDD_IMPLEMENTATION_GUIDE.md) | Test-driven development summary | Testing |
 | [Testing Strategy](docs/enterprisearchitecture/implementation-development/COMPREHENSIVE_TESTING_STRATEGY.md) | Comprehensive testing strategy | Testing |
@@ -235,10 +235,10 @@ Deployment and infrastructure guides are intentionally omitted from this public-
 
 | Document | Description | Category |
 |----------|-------------|----------|
-| [Development Guide](docs/guides/README-DEV.md) | Local development setup | Development |
-| [Enhanced Enterprise Guide](docs/guides/README-Enhanced-Enterprise.md) | Enterprise features guide | Development |
-| [GraalVM Guide](docs/guides/README-GRAALVM.md) | Native compilation setup | Development |
-| [API Documentation](docs/API_DOCUMENTATION_GUIDE.md) | REST and GraphQL API reference | Development |
+| Development Guide (`docs/guides/README-DEV.md` — source monorepo) | Local development setup | Development |
+| Enhanced Enterprise Guide (`docs/guides/README-Enhanced-Enterprise.md` — source monorepo) | Enterprise features guide | Development |
+| GraalVM Guide (`docs/guides/README-GRAALVM.md` — source monorepo) | Native compilation setup | Development |
+| [API Documentation](../fintechbankx-governance-api-contracts-openapi-catalog/README.md) | REST and GraphQL API reference | Development |
 
 ---
 

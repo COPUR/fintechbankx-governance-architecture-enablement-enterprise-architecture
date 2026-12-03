@@ -469,10 +469,10 @@ All test executions generate comprehensive audit trails including:
 
 ### Additional Resources
 
-- [API Documentation](docs/API-Documentation.md)
-- [Architecture Guide](docs/architecture/README.md)
-- [Deployment Guide](docs/DEPLOYMENT.md)
-- [Security Guide](docs/SECURITY_IMPLEMENTATION_GUIDE.md)
+- [API Documentation](../../../../fintechbankx-governance-api-contracts-openapi-catalog/README.md)
+- [Architecture Guide](../../architecture/overview/ARCHITECTURE_CATALOGUE.md)
+- [Deployment Guide](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/decisions/ADR-008-kubernetes-production-deployment.md)
+- [Security Guide](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/compliance-security/FAPI2_DPOP_ANALYSIS.md)
 
 ### Getting Help
 
