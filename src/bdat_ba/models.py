@@ -82,7 +82,7 @@ class TraceabilityRequest:
 
 @dataclass(frozen=True)
 class AuditRecord:
-    """Immutable auditable outcome record for an atomic traceability commit."""
+    """Immutable hash-chained auditable outcome record for an atomic traceability commit."""
 
     audit_id: str
     sequence: int
@@ -95,9 +95,19 @@ class AuditRecord:
     capability_count: int
     service_count: int
     evidence_sha256: str
+    transition_type: str = "CREATED"
+    previous_hash: str = "0" * 64
+    entry_hash: str = ""
+    before_state_sha256: str = ""
+    after_state_sha256: str = ""
+    capability_ids: tuple[str, ...] = ()
+    service_ids: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        data = asdict(self)
+        data["capability_ids"] = list(self.capability_ids)
+        data["service_ids"] = list(self.service_ids)
+        return data
 
 
 @dataclass(frozen=True)
@@ -111,6 +121,7 @@ class TraceabilityOutcome:
     capabilities_recorded: int
     services_recorded: int
     audit_record: AuditRecord
+    idempotent_replay: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -120,6 +131,7 @@ class TraceabilityOutcome:
             "choreography_ref": self.choreography_ref,
             "capabilities_recorded": self.capabilities_recorded,
             "services_recorded": self.services_recorded,
+            "idempotent_replay": self.idempotent_replay,
             "audit_record": self.audit_record.to_dict(),
         }
 

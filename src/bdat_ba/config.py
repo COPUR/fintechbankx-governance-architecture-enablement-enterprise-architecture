@@ -46,6 +46,8 @@ class TraceabilityConfig:
     max_capabilities: int = 200
     max_services: int = 500
     log_format: str = "json"
+    audit_max_entries: int = 10000
+    audit_verify_on_load: bool = True
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "TraceabilityConfig":
@@ -80,6 +82,17 @@ class TraceabilityConfig:
                 f"BDAT_BA_LOG_FORMAT must be one of {sorted(_ALLOWED_LOG_FORMATS)}, got {log_format!r}"
             )
 
+        audit_max_entries = _parse_bounded_int(
+            source.get("BDAT_BA_AUDIT_MAX_ENTRIES", "10000"),
+            "BDAT_BA_AUDIT_MAX_ENTRIES",
+            minimum=1,
+            maximum=1000000,
+        )
+        audit_verify_on_load = _parse_bool(
+            source.get("BDAT_BA_AUDIT_VERIFY_ON_LOAD", "true"),
+            "BDAT_BA_AUDIT_VERIFY_ON_LOAD",
+        )
+
         return cls(
             repo_root=repo_root,
             default_choreography_ref=choreo_ref,
@@ -87,4 +100,6 @@ class TraceabilityConfig:
             max_capabilities=max_caps,
             max_services=max_svcs,
             log_format=log_format,
+            audit_max_entries=audit_max_entries,
+            audit_verify_on_load=audit_verify_on_load,
         )

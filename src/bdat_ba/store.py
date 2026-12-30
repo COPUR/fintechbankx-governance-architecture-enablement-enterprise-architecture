@@ -8,6 +8,12 @@ import tempfile
 from dataclasses import dataclass
 from typing import Protocol
 
+from bdat_ba.audit import (
+    GENESIS_HASH,
+    AuditTrailVerificationError,
+    compute_state_digest,
+    verify_audit_chain,
+)
 from bdat_ba.models import (
     AuditRecord,
     BankingCapability,
@@ -35,11 +41,17 @@ class TraceabilityStore(Protocol):
 
     def next_sequence(self) -> int: ...
 
+    def head_hash(self) -> str: ...
+
+    def state_digest(self) -> str: ...
+
     def commit_atomic(self, request: TraceabilityRequest, audit_record: AuditRecord) -> None: ...
 
     def get_capability(self, capability_id: str) -> BankingCapability | None: ...
 
     def get_service(self, service_id: str) -> ServiceCatalogEntry | None: ...
+
+    def get_audit_by_request_id(self, request_id: str) -> AuditRecord | None: ...
 
     def audit_records(self) -> tuple[AuditRecord, ...]: ...
 
@@ -52,6 +64,7 @@ class AtomicTraceabilityStore:
         self._services: dict[str, ServiceCatalogEntry] = {}
         self._audit_log: list[AuditRecord] = []
         self._processed_requests: set[str] = set()
+        self._audit_by_request_id: dict[str, AuditRecord] = {}
 
     def snapshot(self) -> StoreSnapshot:
         return StoreSnapshot(
@@ -63,6 +76,14 @@ class AtomicTraceabilityStore:
 
     def next_sequence(self) -> int:
         return len(self._audit_log) + 1
+
+    def head_hash(self) -> str:
+        if not self._audit_log:
+            return GENESIS_HASH
+        return self._audit_log[-1].entry_hash
+
+    def state_digest(self) -> str:
+        return compute_state_digest(self._capabilities, self._services)
 
     def _before_swap_hook(self) -> None:
         """Extension hook invoked after staging and before swapping committed state."""
@@ -95,18 +116,25 @@ class AtomicTraceabilityStore:
         staged_requests = set(self._processed_requests)
         staged_requests.add(request.request_id)
 
+        staged_audit_index = dict(self._audit_by_request_id)
+        staged_audit_index[request.request_id] = audit_record
+
         self._before_swap_hook()
 
         self._services = staged_services
         self._capabilities = staged_capabilities
         self._audit_log = staged_audit
         self._processed_requests = staged_requests
+        self._audit_by_request_id = staged_audit_index
 
     def get_capability(self, capability_id: str) -> BankingCapability | None:
         return self._capabilities.get(capability_id)
 
     def get_service(self, service_id: str) -> ServiceCatalogEntry | None:
         return self._services.get(service_id)
+
+    def get_audit_by_request_id(self, request_id: str) -> AuditRecord | None:
+        return self._audit_by_request_id.get(request_id)
 
     def audit_records(self) -> tuple[AuditRecord, ...]:
         return tuple(self._audit_log)
@@ -115,9 +143,10 @@ class AtomicTraceabilityStore:
 class FileBackedTraceabilityStore(AtomicTraceabilityStore):
     """Crash-safe JSON store using temp-file write + fsync + atomic os.replace."""
 
-    def __init__(self, state_path: pathlib.Path) -> None:
+    def __init__(self, state_path: pathlib.Path, *, verify_on_load: bool = True) -> None:
         super().__init__()
         self._state_path = state_path.resolve()
+        self._verify_on_load = verify_on_load
         if self._state_path.is_file():
             self._load()
 
@@ -137,11 +166,25 @@ class FileBackedTraceabilityStore(AtomicTraceabilityStore):
             )
             for item in raw.get("capabilities", [])
         }
-        self._audit_log = [AuditRecord(**item) for item in raw.get("audit_log", [])]
+        loaded_audit: list[AuditRecord] = []
+        for item in raw.get("audit_log", []):
+            record_data = dict(item)
+            if "capability_ids" in record_data:
+                record_data["capability_ids"] = tuple(record_data["capability_ids"])
+            if "service_ids" in record_data:
+                record_data["service_ids"] = tuple(record_data["service_ids"])
+            loaded_audit.append(AuditRecord(**record_data))
+        self._audit_log = loaded_audit
         self._processed_requests = set(raw.get("processed_request_ids", []))
+        self._audit_by_request_id = {rec.request_id: rec for rec in self._audit_log}
+        if self._verify_on_load and self._audit_log:
+            verification = verify_audit_chain(self._audit_log)
+            if not verification.valid:
+                raise AuditTrailVerificationError(verification.violations)
 
     def commit_atomic(self, request: TraceabilityRequest, audit_record: AuditRecord) -> None:
         previous = self.snapshot()
+        previous_index = dict(self._audit_by_request_id)
         super().commit_atomic(request, audit_record)
         try:
             self._persist_atomic()
@@ -150,6 +193,7 @@ class FileBackedTraceabilityStore(AtomicTraceabilityStore):
             self._capabilities = dict(previous.capabilities)
             self._audit_log = list(previous.audit_log)
             self._processed_requests = set(previous.processed_request_ids)
+            self._audit_by_request_id = previous_index
             raise
 
     def _persist_atomic(self) -> None:
