@@ -9,6 +9,12 @@ import sys
 from typing import Mapping, Sequence, TextIO
 
 from bdat_ba.config import ConfigError, TraceabilityConfig
+from bdat_ba.continuity import (
+    AtomicContinuityStore,
+    ContinuityValidationError,
+    FileBackedContinuityStore,
+    ServiceContinuityCatalogService,
+)
 from bdat_ba.models import TraceabilityValidationError
 from bdat_ba.service import CapabilityTraceabilityService
 from bdat_ba.store import AtomicTraceabilityStore, FileBackedTraceabilityStore
@@ -26,6 +32,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="bdat-ba-traceability",
         description="Validate and record banking capability to service catalog traceability.",
+    )
+    parser.add_argument(
+        "--domain",
+        choices=("traceability", "continuity"),
+        default="traceability",
+        help="Select BDAT-BA validation domain ('traceability' or 'continuity').",
     )
     parser.add_argument(
         "--mode",
@@ -69,14 +81,26 @@ def main(
             raw_text = pathlib.Path(args.input).read_text(encoding="utf-8")
         payload = json.loads(raw_text)
 
-        store = (
-            FileBackedTraceabilityStore(pathlib.Path(args.state_file))
-            if args.state_file
-            else AtomicTraceabilityStore()
-        )
-        service = CapabilityTraceabilityService(
-            config=config, store=store, log_stream=err_stream
-        )
+        if args.domain == "continuity":
+            cont_store = (
+                FileBackedContinuityStore(pathlib.Path(args.state_file))
+                if args.state_file
+                else AtomicContinuityStore()
+            )
+            service: CapabilityTraceabilityService | ServiceContinuityCatalogService = (
+                ServiceContinuityCatalogService(
+                    config=config, store=cont_store, log_stream=err_stream
+                )
+            )
+        else:
+            store = (
+                FileBackedTraceabilityStore(pathlib.Path(args.state_file))
+                if args.state_file
+                else AtomicTraceabilityStore()
+            )
+            service = CapabilityTraceabilityService(
+                config=config, store=store, log_stream=err_stream
+            )
 
         if args.mode == "validate":
             report = service.report_gaps(payload)
@@ -86,7 +110,7 @@ def main(
         outcome = service.process_request(payload)
         out_stream.write(json.dumps(outcome.to_dict(), indent=2, sort_keys=True) + "\n")
         return 0
-    except TraceabilityValidationError as exc:
+    except (TraceabilityValidationError, ContinuityValidationError) as exc:
         out_stream.write(json.dumps(exc.to_dict(), indent=2, sort_keys=True) + "\n")
         return 2
     except (ConfigError, json.JSONDecodeError, OSError) as exc:
