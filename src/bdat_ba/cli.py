@@ -10,6 +10,9 @@ from typing import Mapping, Sequence, TextIO
 
 from bdat_ba.config import ConfigError, TraceabilityConfig
 from bdat_ba.models import TraceabilityValidationError
+from bdat_ba.ownership_models import DataOwnershipValidationError
+from bdat_ba.ownership_service import BusinessDataOwnershipService
+from bdat_ba.ownership_store import AtomicDataOwnershipStore, FileBackedDataOwnershipStore
 from bdat_ba.service import CapabilityTraceabilityService
 from bdat_ba.store import AtomicTraceabilityStore, FileBackedTraceabilityStore
 
@@ -25,13 +28,19 @@ def _handle_sigterm(_signum: int, _frame: object) -> None:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="bdat-ba-traceability",
-        description="Validate and record banking capability to service catalog traceability.",
+        description="Validate and record BDAT-BA capability traceability and data ownership alignment.",
+    )
+    parser.add_argument(
+        "--domain",
+        choices=("traceability", "ownership"),
+        default="traceability",
+        help="Validation domain: 'traceability' (capability-to-service) or 'ownership' (entity data ownership).",
     )
     parser.add_argument(
         "--mode",
         choices=("process", "validate"),
         default="process",
-        help="Run atomic commit ('process') or read-only gap check ('validate').",
+        help="Run atomic commit ('process') or read-only check ('validate').",
     )
     parser.add_argument(
         "--input",
@@ -69,6 +78,24 @@ def main(
             raw_text = pathlib.Path(args.input).read_text(encoding="utf-8")
         payload = json.loads(raw_text)
 
+        if args.domain == "ownership":
+            ownership_store = (
+                FileBackedDataOwnershipStore(pathlib.Path(args.state_file))
+                if args.state_file
+                else AtomicDataOwnershipStore()
+            )
+            ownership_service = BusinessDataOwnershipService(
+                config=config, store=ownership_store, log_stream=err_stream
+            )
+            if args.mode == "validate":
+                report = ownership_service.report_ownership_issues(payload)
+                out_stream.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
+                return 0 if report["valid"] else 2
+
+            ownership_outcome = ownership_service.process_request(payload)
+            out_stream.write(json.dumps(ownership_outcome.to_dict(), indent=2, sort_keys=True) + "\n")
+            return 0
+
         store = (
             FileBackedTraceabilityStore(pathlib.Path(args.state_file))
             if args.state_file
@@ -86,7 +113,7 @@ def main(
         outcome = service.process_request(payload)
         out_stream.write(json.dumps(outcome.to_dict(), indent=2, sort_keys=True) + "\n")
         return 0
-    except TraceabilityValidationError as exc:
+    except (TraceabilityValidationError, DataOwnershipValidationError) as exc:
         out_stream.write(json.dumps(exc.to_dict(), indent=2, sort_keys=True) + "\n")
         return 2
     except (ConfigError, json.JSONDecodeError, OSError) as exc:

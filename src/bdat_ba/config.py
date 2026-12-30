@@ -45,6 +45,7 @@ class TraceabilityConfig:
     strict_mode: bool = True
     max_capabilities: int = 200
     max_services: int = 500
+    max_entities: int = 500
     log_format: str = "json"
 
     @classmethod
@@ -73,6 +74,12 @@ class TraceabilityConfig:
             minimum=1,
             maximum=10000,
         )
+        max_ents = _parse_bounded_int(
+            source.get("BDAT_BA_MAX_ENTITIES", "500"),
+            "BDAT_BA_MAX_ENTITIES",
+            minimum=1,
+            maximum=10000,
+        )
 
         log_format = source.get("BDAT_BA_LOG_FORMAT", "json").strip().lower()
         if log_format not in _ALLOWED_LOG_FORMATS:
@@ -86,5 +93,6 @@ class TraceabilityConfig:
             strict_mode=strict_mode,
             max_capabilities=max_caps,
             max_services=max_svcs,
+            max_entities=max_ents,
             log_format=log_format,
         )
