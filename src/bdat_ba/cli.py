@@ -9,6 +9,9 @@ import sys
 from typing import Mapping, Sequence, TextIO
 
 from bdat_ba.config import ConfigError, TraceabilityConfig
+from bdat_ba.continuity_models import ContinuityValidationError
+from bdat_ba.continuity_service import ServiceContinuityCatalogService
+from bdat_ba.continuity_store import AtomicContinuityStore, FileBackedContinuityStore
 from bdat_ba.models import TraceabilityValidationError
 from bdat_ba.service import CapabilityTraceabilityService
 from bdat_ba.store import AtomicTraceabilityStore, FileBackedTraceabilityStore
@@ -26,6 +29,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="bdat-ba-traceability",
         description="Validate and record banking capability to service catalog traceability.",
+    )
+    parser.add_argument(
+        "--catalog",
+        choices=("traceability", "continuity"),
+        default="traceability",
+        help="Target BDAT-BA catalog domain ('traceability' or 'continuity').",
     )
     parser.add_argument(
         "--mode",
@@ -69,6 +78,23 @@ def main(
             raw_text = pathlib.Path(args.input).read_text(encoding="utf-8")
         payload = json.loads(raw_text)
 
+        if args.catalog == "continuity":
+            cont_store = (
+                FileBackedContinuityStore(pathlib.Path(args.state_file))
+                if args.state_file
+                else AtomicContinuityStore()
+            )
+            cont_service = ServiceContinuityCatalogService(
+                config=config, store=cont_store, log_stream=err_stream
+            )
+            if args.mode == "validate":
+                report = cont_service.report_gaps(payload)
+                out_stream.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
+                return 0 if report["valid"] else 2
+            outcome = cont_service.process_request(payload)
+            out_stream.write(json.dumps(outcome.to_dict(), indent=2, sort_keys=True) + "\n")
+            return 0
+
         store = (
             FileBackedTraceabilityStore(pathlib.Path(args.state_file))
             if args.state_file
@@ -86,7 +112,7 @@ def main(
         outcome = service.process_request(payload)
         out_stream.write(json.dumps(outcome.to_dict(), indent=2, sort_keys=True) + "\n")
         return 0
-    except TraceabilityValidationError as exc:
+    except (TraceabilityValidationError, ContinuityValidationError) as exc:
         out_stream.write(json.dumps(exc.to_dict(), indent=2, sort_keys=True) + "\n")
         return 2
     except (ConfigError, json.JSONDecodeError, OSError) as exc:
