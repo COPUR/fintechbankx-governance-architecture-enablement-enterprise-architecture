@@ -78,6 +78,7 @@ class TraceabilityRequest:
     actor_role: str
     capabilities: tuple[BankingCapability, ...]
     services: tuple[ServiceCatalogEntry, ...]
+    expected_version: int | None = None
 
 
 @dataclass(frozen=True)
@@ -95,6 +96,7 @@ class AuditRecord:
     capability_count: int
     service_count: int
     evidence_sha256: str
+    catalog_version: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -111,6 +113,7 @@ class TraceabilityOutcome:
     capabilities_recorded: int
     services_recorded: int
     audit_record: AuditRecord
+    catalog_version: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -120,6 +123,7 @@ class TraceabilityOutcome:
             "choreography_ref": self.choreography_ref,
             "capabilities_recorded": self.capabilities_recorded,
             "services_recorded": self.services_recorded,
+            "catalog_version": self.catalog_version,
             "audit_record": self.audit_record.to_dict(),
         }
 
@@ -146,3 +150,7 @@ class TraceabilityValidationError(ValueError):
             "violations": [v.to_dict() for v in self.violations],
             "gaps": [g.to_dict() for g in self.gaps],
         }
+
+
+class TraceabilityConcurrencyError(TraceabilityValidationError):
+    """Fail-closed error raised on concurrent version conflicts, duplicates, or lock timeouts."""

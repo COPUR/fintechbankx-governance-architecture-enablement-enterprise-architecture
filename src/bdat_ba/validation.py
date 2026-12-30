@@ -35,7 +35,15 @@ SECRET_RE = re.compile(
 )
 
 ALLOWED_TOP_LEVEL_KEYS = frozenset(
-    {"request_id", "card_id", "choreography_ref", "actor_role", "services", "capabilities"}
+    {
+        "request_id",
+        "card_id",
+        "choreography_ref",
+        "actor_role",
+        "services",
+        "capabilities",
+        "expected_version",
+    }
 )
 
 
@@ -609,6 +617,23 @@ def validate_and_parse_request(
     choreo_ref = payload.get("choreography_ref")
     violations.extend(validate_choreography_ref(choreo_ref, config.repo_root))
 
+    expected_version_raw = payload.get("expected_version")
+    expected_version: int | None = None
+    if expected_version_raw is not None:
+        if isinstance(expected_version_raw, bool) or not isinstance(expected_version_raw, int) or expected_version_raw < 0:
+            violations.append(
+                ValidationViolation(
+                    code="INVALID_EXPECTED_VERSION",
+                    field="expected_version",
+                    message=(
+                        "expected_version must be a non-negative integer when provided, "
+                        f"got {expected_version_raw!r}"
+                    ),
+                )
+            )
+        else:
+            expected_version = expected_version_raw
+
     services, known_service_ids = _validate_services(
         payload.get("services"), config, violations, gaps
     )
@@ -630,4 +655,5 @@ def validate_and_parse_request(
         actor_role=actor_role or "",
         capabilities=tuple(capabilities),
         services=tuple(services),
+        expected_version=expected_version,
     )

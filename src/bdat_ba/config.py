@@ -1,6 +1,7 @@
 """Twelve-Factor environment configuration for BDAT-BA traceability validation."""
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -36,6 +37,18 @@ def _parse_bounded_int(raw: str, var_name: str, minimum: int, maximum: int) -> i
     return value
 
 
+def _parse_bounded_float(raw: str, var_name: str, minimum: float, maximum: float) -> float:
+    try:
+        value = float(raw.strip())
+    except ValueError as exc:
+        raise ConfigError(f"{var_name} must be a float, got {raw!r}") from exc
+    if not math.isfinite(value) or value < minimum or value > maximum:
+        raise ConfigError(
+            f"{var_name} must be a finite number between {minimum} and {maximum}, got {raw!r}"
+        )
+    return value
+
+
 @dataclass(frozen=True)
 class TraceabilityConfig:
     """Immutable Twelve-Factor configuration resolved strictly from environment variables."""
@@ -46,6 +59,7 @@ class TraceabilityConfig:
     max_capabilities: int = 200
     max_services: int = 500
     log_format: str = "json"
+    lock_timeout_seconds: float = 5.0
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "TraceabilityConfig":
@@ -80,6 +94,13 @@ class TraceabilityConfig:
                 f"BDAT_BA_LOG_FORMAT must be one of {sorted(_ALLOWED_LOG_FORMATS)}, got {log_format!r}"
             )
 
+        lock_timeout_seconds = _parse_bounded_float(
+            source.get("BDAT_BA_LOCK_TIMEOUT_SECONDS", "5.0"),
+            "BDAT_BA_LOCK_TIMEOUT_SECONDS",
+            minimum=0.001,
+            maximum=300.0,
+        )
+
         return cls(
             repo_root=repo_root,
             default_choreography_ref=choreo_ref,
@@ -87,4 +108,5 @@ class TraceabilityConfig:
             max_capabilities=max_caps,
             max_services=max_svcs,
             log_format=log_format,
+            lock_timeout_seconds=lock_timeout_seconds,
         )
