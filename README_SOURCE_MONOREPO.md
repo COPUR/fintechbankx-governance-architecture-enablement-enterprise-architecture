@@ -252,7 +252,7 @@ Deployment and infrastructure guides are intentionally omitted from this public-
 
 **Document Version**: 1.0.0  
 **Author**: Alex Sample  
-**LinkedIn**: [linkedin.com/in/acopur](https://linkedin.com/in/acopur)  
+**LinkedIn**: [linkedin.com/in/owner](https://linkedin.com/in/owner)  
 **Classification**: Open Source Technical Documentation
 
 ---
