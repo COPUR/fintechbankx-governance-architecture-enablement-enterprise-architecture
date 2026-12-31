@@ -108,7 +108,7 @@ graph TB
 
 ### Zero-Trust Security Model
 
-![Security Architecture](../../images/Enhanced%20Enterprise%20Banking%20Security%20Architecture.svg)
+![Security Architecture](../../diagrams/FAPI%202.0%20+%20DPoP%20Security%20Architecture.svg)
 
 #### Security Layers
 
@@ -164,7 +164,7 @@ sequenceDiagram
 
 ### Domain-Driven Design Implementation
 
-![Hexagonal Architecture](../../images/Enhanced%20Enterprise%20Banking%20-%20Hexagonal%20Architecture.svg)
+![Hexagonal Architecture](../../diagrams/Comprehensive%20System%20Architecture%20-%20Enterprise%20Loan%20Management%20System.svg)
 
 #### Bounded Contexts
 
@@ -245,7 +245,7 @@ public class JpaLoanRepository implements LoanRepository {
 
 ### Service Mesh Architecture
 
-![Service Mesh](../../images/Enhanced%20Enterprise%20Banking%20-%20Service%20Mesh%20Architecture.svg)
+![Service Mesh](../../puml/service-mesh/to-be-open-finance-service-mesh.svg)
 
 #### Core Banking Services
 
@@ -682,20 +682,20 @@ Our architecture documentation includes **14 comprehensive ADRs** covering all m
 
 | ADR | Title | Status | Category |
 |-----|-------|--------|----------|
-| [ADR-001](../decisions/ADR-001-hexagonal-architecture.md) | Hexagonal Architecture Pattern | Accepted | Architecture |
-| [ADR-002](../decisions/ADR-002-oauth2-keycloak-security.md) | OAuth 2.1 with Keycloak Security | Accepted | Security |
-| [ADR-003](../decisions/ADR-003-microservices-spring-boot.md) | Microservices with Spring Boot | Accepted | Technology |
-| [ADR-004](../decisions/ADR-004-database-postgresql-strategy.md) | PostgreSQL Database Strategy | Accepted | Data |
-| [ADR-005](../decisions/ADR-005-api-design-standards.md) | API Design Standards | Accepted | Integration |
-| [ADR-006](../decisions/ADR-006-monitoring-observability.md) | Monitoring and Observability | Accepted | Operations |
-| [ADR-007](../decisions/ADR-007-docker-multi-stage-architecture.md) | Docker Multi-Stage Architecture | Accepted | Deployment |
-| [ADR-008](../decisions/ADR-008-kubernetes-production-deployment.md) | Kubernetes Production Deployment | Accepted | Infrastructure |
-| [ADR-009](../decisions/ADR-009-aws-eks-infrastructure-design.md) | AWS EKS Infrastructure Design | Accepted | Cloud |
-| [ADR-010](../decisions/ADR-010-active-active-architecture.md) | Active-Active Multi-Region Architecture | Accepted | Availability |
-| [ADR-011](../decisions/ADR-011-multi-entity-banking-architecture.md) | Multi-Entity Banking Architecture | Accepted | Business |
-| [ADR-012](../decisions/ADR-012-international-compliance-framework.md) | International Compliance Framework | Accepted | Compliance |
-| [ADR-013](../decisions/ADR-013-non-functional-requirements-architecture.md) | Non-Functional Requirements Architecture | Accepted | Quality |
-| [ADR-014](../decisions/ADR-014-ai-ml-architecture.md) | AI/ML Architecture | Accepted | Intelligence |
+| [ADR-001](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/adr/ADR-002-hexagonal-architecture.md) | Hexagonal Architecture Pattern | Accepted | Architecture |
+| [ADR-002](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/adr/ADR-004-oauth21-authentication.md) | OAuth 2.1 with Keycloak Security | Accepted | Security |
+| [ADR-003](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/adr/ADR-001-domain-driven-design.md) | Microservices with Spring Boot | Accepted | Technology |
+| [ADR-004](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/adr/ADR-003-saga-pattern.md) | PostgreSQL Database Strategy | Accepted | Data |
+| [ADR-005](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/adr/ADR-005-istio-service-mesh.md) | API Design Standards | Accepted | Integration |
+| [ADR-006](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/adr/ADR-006-zero-trust-security.md) | Monitoring and Observability | Accepted | Operations |
+| [ADR-007](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/decisions/ADR-007-docker-multi-stage-architecture.md) | Docker Multi-Stage Architecture | Accepted | Deployment |
+| [ADR-008](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/decisions/ADR-008-kubernetes-production-deployment.md) | Kubernetes Production Deployment | Accepted | Infrastructure |
+| [ADR-009](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/decisions/ADR-009-aws-eks-infrastructure-design.md) | AWS EKS Infrastructure Design | Accepted | Cloud |
+| [ADR-010](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/decisions/ADR-010-active-active-architecture.md) | Active-Active Multi-Region Architecture | Accepted | Availability |
+| [ADR-011](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/decisions/ADR-011-multi-entity-banking-architecture.md) | Multi-Entity Banking Architecture | Accepted | Business |
+| [ADR-012](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/decisions/ADR-012-international-compliance-framework.md) | International Compliance Framework | Accepted | Compliance |
+| [ADR-013](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/decisions/ADR-013-non-functional-requirements-architecture.md) | Non-Functional Requirements Architecture | Accepted | Quality |
+| [ADR-014](../../../../fintechbankx-governance-architecture-enablement-adr-runbooks/docs/architecture/decisions/ADR-014-ai-ml-architecture.md) | AI/ML Architecture | Accepted | Intelligence |
 
 #### Recent Architectural Enhancements
 
