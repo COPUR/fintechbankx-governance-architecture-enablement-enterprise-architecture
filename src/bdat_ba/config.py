@@ -1,6 +1,7 @@
 """Twelve-Factor environment configuration for BDAT-BA traceability validation."""
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -36,6 +37,18 @@ def _parse_bounded_int(raw: str, var_name: str, minimum: int, maximum: int) -> i
     return value
 
 
+def _parse_bounded_float(raw: str, var_name: str, minimum: float, maximum: float) -> float:
+    try:
+        value = float(raw.strip())
+    except ValueError as exc:
+        raise ConfigError(f"{var_name} must be a number, got {raw!r}") from exc
+    if not math.isfinite(value) or value < minimum or value > maximum:
+        raise ConfigError(
+            f"{var_name} must be between {minimum} and {maximum}, got {value}"
+        )
+    return value
+
+
 @dataclass(frozen=True)
 class TraceabilityConfig:
     """Immutable Twelve-Factor configuration resolved strictly from environment variables."""
@@ -45,6 +58,8 @@ class TraceabilityConfig:
     strict_mode: bool = True
     max_capabilities: int = 200
     max_services: int = 500
+    max_entities: int = 200
+    lock_timeout_seconds: float = 5.0
     log_format: str = "json"
 
     @classmethod
@@ -73,6 +88,18 @@ class TraceabilityConfig:
             minimum=1,
             maximum=10000,
         )
+        max_entities = _parse_bounded_int(
+            source.get("BDAT_BA_MAX_ENTITIES", "200"),
+            "BDAT_BA_MAX_ENTITIES",
+            minimum=1,
+            maximum=10000,
+        )
+        lock_timeout = _parse_bounded_float(
+            source.get("BDAT_BA_LOCK_TIMEOUT_SECONDS", "5.0"),
+            "BDAT_BA_LOCK_TIMEOUT_SECONDS",
+            minimum=0.01,
+            maximum=60.0,
+        )
 
         log_format = source.get("BDAT_BA_LOG_FORMAT", "json").strip().lower()
         if log_format not in _ALLOWED_LOG_FORMATS:
@@ -86,5 +113,7 @@ class TraceabilityConfig:
             strict_mode=strict_mode,
             max_capabilities=max_caps,
             max_services=max_svcs,
+            max_entities=max_entities,
+            lock_timeout_seconds=lock_timeout,
             log_format=log_format,
         )

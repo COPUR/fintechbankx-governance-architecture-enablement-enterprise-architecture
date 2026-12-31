@@ -290,6 +290,97 @@ class TestBdatBaOwnershipConcurrencyAndPersistence(unittest.TestCase):
                 "svc-ln-loan-lifecycle",
             )
 
+    def test_store_single_thread_conflicts_lock_timeout_and_file_rollback(self) -> None:
+        store = ConcurrentOwnershipStore()
+        svc = BusinessDataOwnershipService(
+            config=self.config, store=store, clock=self.fixed_clock, log_stream=io.StringIO()
+        )
+        p1 = steps.build_valid_ownership_payload("PLT-805", request_id="REQ-ST-001")
+        svc.align_ownership(p1)
+
+        # Duplicate request ID fails closed with zero state corruption
+        snap = store.snapshot()
+        with self.assertRaises(OwnershipConflictError) as dup_ctx:
+            svc.align_ownership(p1)
+        self.assertEqual(dup_ctx.exception.conflict_code, "DUPLICATE_REQUEST_ID")
+        self.assertEqual(store.snapshot(), snap)
+
+        # Shared data store/schema conflict across different owning services
+        competing_entity = copy.deepcopy(steps.CANONICAL_BANKING_ENTITIES[0])
+        competing_entity["entity_id"] = "ENT-CONFLICT-SCHEMA"
+        competing_entity["owner_service_id"] = "svc-pay-initiation-settlement"
+        p_conflict = steps.build_valid_ownership_payload(
+            "PLT-805", request_id="REQ-ST-002", entities=[competing_entity]
+        )
+        with self.assertRaises(OwnershipConflictError) as schema_ctx:
+            svc.align_ownership(p_conflict)
+        self.assertEqual(schema_ctx.exception.conflict_code, "SHARED_DATA_STORE_CONFLICT")
+        self.assertEqual(store.snapshot(), snap)
+
+        # acquire_write_lock context manager timeout on contended lock
+        with store.acquire_write_lock(timeout=1.0):
+            with self.assertRaises(TimeoutError):
+                with store.acquire_write_lock(timeout=0.01):
+                    pass
+
+        # FileBackedOwnershipStore rollback on persistence error and file-lock timeout
+        with tempfile.TemporaryDirectory() as tmpdir:
+            state_path = pathlib.Path(tmpdir) / "rollback-state.json"
+
+            class FailingPersistOwnershipStore(FileBackedOwnershipStore):
+                def _persist_atomic_unlocked(self) -> None:
+                    raise OSError("simulated disk full")
+
+            failing_store = FailingPersistOwnershipStore(state_path)
+            failing_svc = BusinessDataOwnershipService(
+                config=self.config,
+                store=failing_store,
+                clock=self.fixed_clock,
+                log_stream=io.StringIO(),
+            )
+            before = failing_store.snapshot()
+            with self.assertRaises(OSError):
+                failing_svc.align_ownership(
+                    steps.build_valid_ownership_payload("PLT-805", request_id="REQ-DISK-FAIL")
+                )
+            self.assertEqual(failing_store.snapshot(), before)
+
+            # File-lock timeout when another handle holds flock on lock file
+            import fcntl
+
+            fast_cfg = TraceabilityConfig.from_env(
+                {
+                    "BDAT_BA_REPO_ROOT": str(ROOT),
+                    "BDAT_BA_LOCK_TIMEOUT_SECONDS": "0.03",
+                }
+            )
+            flocked_store = FileBackedOwnershipStore(state_path)
+            flocked_svc = BusinessDataOwnershipService(
+                config=fast_cfg,
+                store=flocked_store,
+                clock=self.fixed_clock,
+                log_stream=io.StringIO(),
+            )
+            lock_file_path = state_path.with_suffix(state_path.suffix + ".lock")
+            with open(lock_file_path, "a+", encoding="utf-8") as external_lock:
+                fcntl.flock(external_lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                try:
+                    with self.assertRaises(OwnershipConflictError) as flock_ctx:
+                        flocked_svc.align_ownership(
+                            steps.build_valid_ownership_payload("PLT-805", request_id="REQ-FLOCK-001")
+                        )
+                    self.assertEqual(flock_ctx.exception.conflict_code, "CONCURRENCY_LOCK_TIMEOUT")
+                finally:
+                    fcntl.flock(external_lock.fileno(), fcntl.LOCK_UN)
+
+            # In-process lock timeout on FileBackedOwnershipStore
+            with flocked_store.acquire_write_lock(timeout=1.0):
+                with self.assertRaises(OwnershipConflictError) as inproc_ctx:
+                    flocked_svc.align_ownership(
+                        steps.build_valid_ownership_payload("PLT-805", request_id="REQ-INPROC-001")
+                    )
+                self.assertEqual(inproc_ctx.exception.conflict_code, "CONCURRENCY_LOCK_TIMEOUT")
+
 
 class TestBdatBaOwnershipCli(unittest.TestCase):
     def test_cli_ownership_process_validate_and_conflict_exit_codes(self) -> None:
